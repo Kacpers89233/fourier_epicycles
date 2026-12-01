@@ -11,7 +11,7 @@ function [complexes] = picture_reader(path,n)
     image = rgb2gray(image);
     image = image > 128;
     image = 1 - image;
-    size(image)
+    [rows,columns] = size(image)
 
     %Znalezienie konturu
     C_matrix = contourc(image, [0.5 0.5]);
@@ -26,11 +26,15 @@ function [complexes] = picture_reader(path,n)
     length = sum(d);
     cum_d = cumsum(d);
 
+    size(pixels)
+    size(dx)
+
     %Wybór punktów równomiernie rozmieszczonych
     point_distances = [0:length/n:length - length/n];
     indexes = discretize(point_distances, cum_d);
     %To jest po to żeby uwzględnić też pierwszy punkt
-    indexes(isnan(indexes)) = 1;
+    indexes(isnan(indexes)) = 0;
+    indexes = indexes + 1;
 
     %Wybór jakie piksele na rysunku będą odpowiadały kolejnym punktom
     points = pixels(:,indexes);
@@ -38,8 +42,8 @@ function [complexes] = picture_reader(path,n)
 
     %Wykres - nie jest konieczny na razie tylko dla pokazu
     plot(complexes,'.');
-    xlim([0 684]);
-    ylim([-568 0]);
+    xlim([0 columns]);
+    ylim([-rows 0]);
    
 
 end 
