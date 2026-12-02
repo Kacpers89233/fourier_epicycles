@@ -11,7 +11,7 @@ function [complexes] = picture_reader(path,n)
     image = rgb2gray(image);
     image = image > 128;
     image = 1 - image;
-    [rows,columns] = size(image)
+    [rows,columns] = size(image);
 
     %Znalezienie konturu
     C_matrix = contourc(image, [0.5 0.5]);
@@ -26,8 +26,8 @@ function [complexes] = picture_reader(path,n)
     length = sum(d);
     cum_d = cumsum(d);
 
-    size(pixels)
-    size(dx)
+    size(pixels);
+    size(dx);
 
     %Wybór punktów równomiernie rozmieszczonych
     point_distances = [0:length/n:length - length/n];
