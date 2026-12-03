@@ -1,10 +1,9 @@
 function [complexes] = picture_reader(path,n)
     %{
     Funkcja przyjmuje jako argumenty ścieżkę do pliku png oraz liczbę
-    punktów na które ma podzielić kontur. Zwraca macierz 2 na N liczb zespolonych
-    tworzących kontur gdzie w pierwszym rzędzie jest współrzędna x a w
-    drugim współrzędna y.
-    IMP : return f(t) without doubling the last element
+    punktów na które ma podzielić kontur. Zwraca macierz 1 na N liczb zespolonych
+    tworzących kontur.
+    IMP : returns f(t) without doubling the last element
     %}
 
     %Wczytanie

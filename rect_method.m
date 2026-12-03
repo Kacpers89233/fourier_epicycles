@@ -2,12 +2,12 @@ function [val] = rect_method(f_t, dt,n)
     %{
         This function approximates an integral using an easy
         rectangular method for the fourier_epicycles problem
-        in order to estimate cn.
+        in order to estimate certain cn.
         Input arguments :  
         f_t : vector of function values (point for angle 0 appears only
         once)
         dt : small step we make in calculating a sum
-        n : index of cn 
+        n : index of cn (scalar)
     %}
 
    t = 0:dt:1-dt;
