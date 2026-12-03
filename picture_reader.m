@@ -44,8 +44,8 @@ function [complexes] = picture_reader(path,n)
     % dokładne wsp. punktów w tych odległościach
     % s = [0, cum_d];
     % t = (0:n-1) * length / n;
-    % x = interp1(x, pixels(1,:), t);
-    % y = interp1(y, pixels(2,:), t);
+    % x = interp1(s, pixels(1,:), t);
+    % y = interp1(s, pixels(2,:), t);
     % complexes = x + 1i * y;
 
 
