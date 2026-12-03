@@ -4,7 +4,8 @@ function [val] = rect_method(f_t, dt,n)
         rectangular method for the fourier_epicycles problem
         in order to estimate cn.
         Input arguments :  
-        f_t : vector of function values
+        f_t : vector of function values (point for angle 0 appears only
+        once)
         dt : small step we make in calculating a sum
         n : index of cn 
     %}

@@ -4,6 +4,7 @@ function [complexes] = picture_reader(path,n)
     punktów na które ma podzielić kontur. Zwraca macierz 2 na N liczb zespolonych
     tworzących kontur gdzie w pierwszym rzędzie jest współrzędna x a w
     drugim współrzędna y.
+    IMP : return f(t) without doubling the last element
     %}
 
     %Wczytanie
