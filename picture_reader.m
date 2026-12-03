@@ -40,6 +40,15 @@ function [complexes] = picture_reader(path,n)
     points = pixels(:,indexes);
     complexes = points(1,:) + 1i * points(2,:);
 
+    % Poniżej podaje inny sposób, który pomaga wyliczyć
+    % dokładne wsp. punktów w tych odległościach
+    % s = [0, cum_d];
+    % t = (0:n-1) * length / n;
+    % x = interp1(x, pixels(1,:), t);
+    % y = interp1(y, pixels(2,:), t);
+    % complexes = x + 1i * y;
+
+
     %Wykres - nie jest konieczny na razie tylko dla pokazu
     plot(complexes,'.');
     xlim([0 columns]);
