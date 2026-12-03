@@ -33,42 +33,53 @@ function [] = visualize(c_list,fq)
     last_f_values = f_values(:,end ).';
 
     %Część wykresowa
-    figure;
+    figure('Color', 'k');
     axis equal;
-    grid on;
+    set(gca, 'Color', 'k', 'XColor', [0.5 0.5 0.5], 'YColor', [0.5 0.5 0.5]);
     hold on;
-
-    axis([-450 450 -450 450]);
+    axis([-600 600 -600 600]);
+    xticks(-500:100:500);
 
     % 2. Tworzymy obiekt animowanej linii, która będzie się "dorysowywać"
-    animowana_linia = animatedline('Color', 'r', 'LineWidth', 2);
+    animowana_linia = animatedline('Color', [1 0.84 0], 'LineWidth', 2);
 
-    %Tworzymy linię ramion
-    linia_ramion = plot(0, 0, 'b-o', 'LineWidth', 1.5, 'MarkerFaceColor', 'b');
-
+    % Tworzymy strzałki (0 po czterech wektorach = brak automatycznego skalowania)
+    strzalki = quiver(0, 0, 0, 0, 0, 'Color', 'w', 'LineWidth', 0.5, ...
+        'MaxHeadSize', 0.3);
     set(gcf, 'Renderer', 'opengl');
+    
+    %Okrąg jednostkowy
+    kolo = [exp(1i * linspace(0, 2*pi, 60)), NaN];
+    okregi = plot(0, 0, 'Color', [0.4 0.4 0.4], 'LineWidth', 0.5);
 
     % 3. Pętla rysująca
     for k = 1:length(t)
 
         t_start = tic;
 
-        z_chain = [0, f_values(k, :)]; 
+        z_chain = [0, f_values(k, :)];
 
-        % Aktualizujemy pozycję ramion na wykresie
-        set(linia_ramion, 'XData', real(z_chain), 'YData', imag(z_chain));
+        % Początki strzałek i same ramiona (wektory przesunięć)
+        poczatki = z_chain(1:end-1);
+        ramiona = diff(z_chain);
+
+        punkty_okregow = poczatki.' + abs(ramiona).' .* kolo;
+        punkty_okregow = reshape(punkty_okregow.', 1, []);
+        set(okregi, 'XData', real(punkty_okregow), 'YData', imag(punkty_okregow));
+
+        % Aktualizujemy strzałki
+        set(strzalki, 'XData', real(poczatki), 'YData', imag(poczatki), ...
+            'UData', real(ramiona), 'VData', imag(ramiona));
 
         % Dodajemy kolejny punkt do animacji (bierzemy część rzeczywistą i urojoną)
         addpoints(animowana_linia, real(last_f_values(1,k)), imag(last_f_values(1,k)));
 
         elapsed = toc(t_start);
-
-        if elapsed < 0.002
+        if elapsed < 0.001
             pause(0.002 - elapsed);
         end
 
         % Odświeżamy widok okna graficznego
         drawnow limitrate;
     end
-
 end
