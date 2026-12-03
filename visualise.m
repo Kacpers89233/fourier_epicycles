@@ -47,15 +47,25 @@ function [] = visualize(c_list,fq)
     strzalki = quiver(0, 0, 0, 0, 0, 'Color', 'w', 'LineWidth', 0.5, ...
         'MaxHeadSize', 0.3);
     set(gcf, 'Renderer', 'opengl');
+    
+    %Okrąg jednostkowy
+    kolo = [exp(1i * linspace(0, 2*pi, 60)), NaN];
+    okregi = plot(0, 0, 'Color', [0.4 0.4 0.4], 'LineWidth', 0.5);
 
     % 3. Pętla rysująca
     for k = 1:length(t)
+
         t_start = tic;
+
         z_chain = [0, f_values(k, :)];
 
         % Początki strzałek i same ramiona (wektory przesunięć)
         poczatki = z_chain(1:end-1);
         ramiona = diff(z_chain);
+
+        punkty_okregow = poczatki.' + abs(ramiona).' .* kolo;
+        punkty_okregow = reshape(punkty_okregow.', 1, []);
+        set(okregi, 'XData', real(punkty_okregow), 'YData', imag(punkty_okregow));
 
         % Aktualizujemy strzałki
         set(strzalki, 'XData', real(poczatki), 'YData', imag(poczatki), ...
@@ -63,7 +73,7 @@ function [] = visualize(c_list,fq)
 
         % Dodajemy kolejny punkt do animacji (bierzemy część rzeczywistą i urojoną)
         addpoints(animowana_linia, real(last_f_values(1,k)), imag(last_f_values(1,k)));
-        
+
         elapsed = toc(t_start);
         if elapsed < 0.001
             pause(0.002 - elapsed);
