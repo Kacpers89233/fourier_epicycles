@@ -1,9 +1,9 @@
 %% Ładna animacja epicykli Fouriera
 
 % --- Parametry ---
-plik       = 'Test_kontur.png';  % obrazek
-M          = 512;                % liczba punktów konturu (potęga 2)
-N          = 40;                 % strzałki z każdej strony (razem 2N+1)
+plik       = '';  % obrazek
+M          = 2048;                % liczba punktów konturu (potęga 2)
+N          = 120;                 % strzałki z każdej strony (razem 2N+1)
 klatki     = 600;                % liczba klatek animacji (jeden pełny obieg)
 zapisz_gif = false;              % true = zapis do pliku epicykle.gif
 
