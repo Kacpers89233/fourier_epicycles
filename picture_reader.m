@@ -17,8 +17,19 @@ function [complexes] = picture_reader(path,n)
     C_matrix = contourc(image, [0.5 0.5]);
     pixels = C_matrix(:,2:end);
     %Konieczne ze względu na to że contourc obraca nasz obraz
+    % contourc może zwrócić kilka konturów; każdy zaczyna się kolumną nagłówka
+    % [poziom; liczba punktów]. Wybieramy najdłuższy kontur.
+    pixels = [];
+    k = 1;
+    while k < size(C_matrix, 2)
+        K = C_matrix(2, k);
+        kontur = C_matrix(:, k+1 : k+K);
+        if size(kontur, 2) > size(pixels, 2)
+            pixels = kontur;
+        end
+        k = k + K + 1;
+    end
     pixels(2,:) = pixels(2,:) * -1;
-    
     %Liczenie odległości
     dx = diff(pixels(1,:));
     dy = diff(pixels(2,:));
