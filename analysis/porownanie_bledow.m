@@ -5,7 +5,7 @@ plik = 'Test_kontur_3.png';
 M  = 1024;                                   % stała liczba punktów konturu
 Ns = 2.^(0:8);                               % N = 1, 2, 4, ..., 256 (musi być N < M/2)
 
-z = picture_reader(plik, M);
+z = picture_reader(fullfile('contours', plik), M);
 close(gcf);                                  % picture_reader rysuje podgląd, zamykamy go
 z = z - mean(z);                             % środek kształtu w (0, 0)
 c = my_fft(z);
@@ -13,7 +13,7 @@ c = my_fft(z);
 mse   = zeros(size(Ns));
 ewzgl = zeros(size(Ns));
 for i = 1:numel(Ns);
-    [mse(i), ~, ewzgl(i)] = bledy_rekonstrukcji(z, c, Ns(i));
+    [mse(i), ewzgl(i)] = errors(z, rekonstrukcja(c, Ns(i)));
 end
 
 figure('Color', 'w', 'Position', [100 100 1100 450]);
@@ -37,11 +37,11 @@ title('Błąd względny');
 tabela = table(Ns.', mse.', 100 * ewzgl.', 'VariableNames', {'N', 'MSE', 'Błąd względny [%]'});
 disp(tabela);
 
-% --- Zapis do folderu analysis ---
+% --- Zapis do folderu output_data ---
 [~, rysunek] = fileparts(plik);              % nazwa rysunku bez ".png"
 nazwa = sprintf('bledy_%s_M%d', rysunek, M); % np. bledy_Test_kontur_3_M1024
-exportgraphics(uklad, fullfile('analysis', 'plots', [nazwa '.png']), 'Resolution', 300);
-writetable(tabela, fullfile('analysis', 'tables', [nazwa '.xlsx']), 'WriteMode', 'replacefile');
+exportgraphics(uklad, fullfile('output_data', 'plots', [nazwa '.png']), 'Resolution', 300);
+writetable(tabela, fullfile('output_data', 'tables', [nazwa '.xlsx']), 'WriteMode', 'replacefile');
 
 % --- Tabelka jako obrazek ---
 wys  = 40 + 26 * height(tabela);             % wysokość dopasowana do liczby wierszy
@@ -52,5 +52,5 @@ uilabel(okno, 'Text', sprintf('Błąd rekonstrukcji (%s, M = %d)', plik, M), ...
 tab = uitable(okno, 'Data', tabela, 'Position', [10 10 480 wys]);
 addStyle(tab, uistyle('HorizontalAlignment', 'center'));   % wyśrodkowanie komórek
 drawnow;
-exportapp(okno, fullfile('analysis', 'tables', [nazwa '.png']));
+exportapp(okno, fullfile('output_data', 'tables', [nazwa '.png']));
 close(okno);                                 % "close all" nie zamyka okien uifigure

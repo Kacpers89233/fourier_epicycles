@@ -11,7 +11,7 @@ zapisz_gif = false;  % true = zapis do pliku epicykle.gif
 count_error = true;
 
 % --- Dane: punkty i współczynniki ---
-z = picture_reader(plik, M);
+z = picture_reader(fullfile('contours', plik), M);
 close(gcf);                      % picture_reader rysuje podgląd, zamykamy go
 z = z - mean(z);                 % środek kształtu w (0, 0)
 

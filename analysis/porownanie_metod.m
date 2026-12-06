@@ -5,7 +5,7 @@ plik = 'Test_kontur_2.png';
 M  = 1024;                                   % stała liczba punktów konturu (parzysta)
 Ns = [2.^(0:8), 384, 511];                   % N = 1, 2, 4, ..., 256, 384, 511 (musi być N < M/2)
 
-z = picture_reader(plik, M);
+z = picture_reader(fullfile('contours', plik), M);
 close(gcf);                                  % picture_reader rysuje podgląd, zamykamy go
 z = z - mean(z);                             % środek kształtu w (0, 0)
 
@@ -15,8 +15,8 @@ c_simp = calka(z, @simp_method);
 e_rect = zeros(size(Ns));                    % błędy względne w %
 e_simp = zeros(size(Ns));
 for i = 1:numel(Ns)
-    [~, ~, e] = bledy_rekonstrukcji(z, c_rect, Ns(i));  e_rect(i) = 100 * e;
-    [~, ~, e] = bledy_rekonstrukcji(z, c_simp, Ns(i));  e_simp(i) = 100 * e;
+    [~, e] = errors(z, rekonstrukcja(c_rect, Ns(i)));  e_rect(i) = 100 * e;
+    [~, e] = errors(z, rekonstrukcja(c_simp, Ns(i)));  e_simp(i) = 100 * e;
 end
 
 % --- Wykres ---
@@ -34,11 +34,11 @@ tabela = table(Ns.', e_rect.', e_simp.', ...
     'VariableNames', {'N', 'Prostokąty [%]', 'Simpson [%]'});
 disp(tabela);
 
-% --- Zapis do folderu analysis ---
+% --- Zapis do folderu output_data ---
 [~, rysunek] = fileparts(plik);              % nazwa rysunku bez ".png"
 nazwa = sprintf('metody_%s_M%d', rysunek, M);
-exportgraphics(gcf, fullfile('analysis', 'plots', [nazwa '.png']), 'Resolution', 300);
-writetable(tabela, fullfile('analysis', 'tables', [nazwa '.xlsx']), 'WriteMode', 'replacefile');
+exportgraphics(gcf, fullfile('output_data', 'plots', [nazwa '.png']), 'Resolution', 300);
+writetable(tabela, fullfile('output_data', 'tables', [nazwa '.xlsx']), 'WriteMode', 'replacefile');
 
 % --- Tabelka jako obrazek ---
 wys  = 40 + 26 * height(tabela);             % wysokość dopasowana do liczby wierszy
@@ -49,7 +49,7 @@ uilabel(okno, 'Text', sprintf('Błąd względny metod (%s, M = %d)', plik, M), .
 tab = uitable(okno, 'Data', tabela, 'Position', [10 10 480 wys]);
 addStyle(tab, uistyle('HorizontalAlignment', 'center'));   % wyśrodkowanie komórek
 drawnow;
-exportapp(okno, fullfile('analysis', 'tables', [nazwa '.png']));
+exportapp(okno, fullfile('output_data', 'tables', [nazwa '.png']));
 close(okno);                                 % "close all" nie zamyka okien uifigure
 
 %% Zbliżenie: N od 300 do M/2 - 1
@@ -57,8 +57,8 @@ Nz = 300:M/2-1;                              % każde N po kolei, więc linia ni
 ez_rect = zeros(size(Nz));
 ez_simp = zeros(size(Nz));
 for i = 1:numel(Nz)
-    [~, ~, e] = bledy_rekonstrukcji(z, c_rect, Nz(i));  ez_rect(i) = 100 * e;
-    [~, ~, e] = bledy_rekonstrukcji(z, c_simp, Nz(i));  ez_simp(i) = 100 * e;
+    [~, e] = errors(z, rekonstrukcja(c_rect, Nz(i)));  ez_rect(i) = 100 * e;
+    [~, e] = errors(z, rekonstrukcja(c_simp, Nz(i)));  ez_simp(i) = 100 * e;
 end
 
 % --- Wykres (oś N liniowa, oś błędu logarytmiczna) ---
@@ -78,11 +78,11 @@ tabela_z = table(Nz(wybrane).', ez_rect(wybrane).', ez_simp(wybrane).', ...
     'VariableNames', {'N', 'Prostokąty [%]', 'Simpson [%]'});
 disp(tabela_z);
 
-% --- Zapis do folderu analysis ---
+% --- Zapis do folderu output_data ---
 nazwa_z = [nazwa '_zblizenie'];
-exportgraphics(gcf, fullfile('analysis', 'plots', [nazwa_z '.png']), 'Resolution', 300);
-writetable(tabela_z, fullfile('analysis', 'tables', [nazwa_z '.xlsx']), 'WriteMode', 'replacefile');
-writetable(tabela_z, fullfile('analysis', 'tables', [nazwa_z '.csv']));
+exportgraphics(gcf, fullfile('output_data', 'plots', [nazwa_z '.png']), 'Resolution', 300);
+writetable(tabela_z, fullfile('output_data', 'tables', [nazwa_z '.xlsx']), 'WriteMode', 'replacefile');
+writetable(tabela_z, fullfile('output_data', 'tables', [nazwa_z '.csv']));
 
 % --- Tabelka jako obrazek ---
 wys  = 40 + 26 * height(tabela_z);
@@ -93,5 +93,5 @@ uilabel(okno, 'Text', sprintf('Błąd względny dla N od 300 do 511 (%s, M = %d)
 tab = uitable(okno, 'Data', tabela_z, 'Position', [10 10 480 wys]);
 addStyle(tab, uistyle('HorizontalAlignment', 'center'));
 drawnow;
-exportapp(okno, fullfile('analysis', 'tables', [nazwa_z '.png']));
+exportapp(okno, fullfile('output_data', 'tables', [nazwa_z '.png']));
 close(okno);
