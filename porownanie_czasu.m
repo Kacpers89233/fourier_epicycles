@@ -23,4 +23,22 @@ legend(metody(:, 1), 'Location', 'northwest');
 xlabel('Liczba punktów M');  ylabel('Czas [s]');
 title('Czas działania DFT i FFT w zależności od M');
 
-disp(array2table([Ms.' t], 'VariableNames', ['M', metody(:, 1).']));
+tabela = array2table([Ms.' t], 'VariableNames', ['M', metody(:, 1).']);
+disp(tabela);
+
+% --- Zapis do folderu analysis ---
+nazwa = 'czas_dft_fft';
+exportgraphics(gcf, fullfile('analysis', 'plots', [nazwa '.png']), 'Resolution', 300);
+writetable(tabela, fullfile('analysis', 'tables', [nazwa '.xlsx']), 'WriteMode', 'replacefile');
+
+% --- Tabelka jako obrazek ---
+wys  = 40 + 26 * height(tabela);             % wysokość dopasowana do liczby wierszy
+okno = uifigure('Color', 'w', 'Position', [100 100 700 wys+50]);
+uilabel(okno, 'Text', 'Czas działania DFT i FFT w zależności od M [s]', ...
+    'Position', [10 wys+15 680 25], 'HorizontalAlignment', 'center', ...
+    'FontSize', 15, 'FontWeight', 'bold', 'FontColor', 'k');
+tab = uitable(okno, 'Data', tabela, 'Position', [10 10 680 wys]);
+addStyle(tab, uistyle('HorizontalAlignment', 'center'));   % wyśrodkowanie komórek
+drawnow;
+exportapp(okno, fullfile('analysis', 'tables', [nazwa '.png']));
+close(okno);                                 % "close all" nie zamyka okien uifigure

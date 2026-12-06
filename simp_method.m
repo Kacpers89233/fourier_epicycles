@@ -10,8 +10,11 @@ function [val] = simp_method(f_t,dt,n)
         n : index of cn (scalar)
     %}
 
+    f_t = [f_t, f_t(1)];  
+
     if mod(length(f_t), 2) == 0 || length(f_t) < 3
-        error('Podany argument musi być nieparzysty i większy od 3.');
+        error(['Długość f(t) w argumencie musi być parzysta (wtedy po domknięciu' ...
+            'otrzymamy nieparzystą']);
     end
 
     multiplyer_vector = ones(1,length(f_t));
@@ -22,9 +25,9 @@ function [val] = simp_method(f_t,dt,n)
 
     f_t = f_t .* multiplyer_vector;
 
-    t = 0:dt:1-dt;
+    t = 0:dt:1;
 
-    angles =  -n * 2 * pi * t
+    angles =  -n * 2 * pi * t;
     rotate_multipliers = cos(angles) + 1i * sin(angles);
     integration_arg = f_t .* rotate_multipliers * dt/3;
 

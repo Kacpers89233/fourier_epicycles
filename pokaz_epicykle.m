@@ -1,11 +1,14 @@
-%% Ładna animacja epicykli Fouriera
+ %% Ładna animacja epicykli Fouriera
 
 % --- Parametry ---
-plik   = 'petla.png';
-M      = 2048;
-N      = 120;
-klatki = 800;              % liczba klatek animacji (jeden pełny obieg)
-zapisz_gif = false;              % true = zapis do pliku epicykle.gif
+plik   = 'Test_kontur_3.png';
+M      = 512;
+N      = 128;
+klatki = M;              % liczba klatek animacji (jeden pełny obieg) domyslnie M
+obiegi = 2;              % ile razy obiegamy kontur
+ogon   = 0.7;            % jaka część obiegu zostaje widoczna (0.5 = pół konturu, 1 = linia nie znika)
+zapisz_gif = false;  % true = zapis do pliku epicykle.gif
+count_error = true;
 
 % --- Dane: punkty i współczynniki ---
 z = picture_reader(plik, M);
@@ -22,13 +25,16 @@ n  = n(kolejnosc);
 cN = cN(kolejnosc);
 
 % --- Pozycje strzałek we wszystkich klatkach naraz ---
-t = (0:klatki-1) / klatki;                   % chwile t z [0, 1)
+t = (0:obiegi*klatki-1) / klatki;            % chwile t z [0, obiegi)
 ramiona  = cN .* exp(2i * pi * t.' * n);     % klatki x (2N+1): każda strzałka w każdej chwili
 koncowki = cumsum(ramiona, 2);               % końce kolejnych strzałek (łańcuch)
 slad     = koncowki(:, end);                 % koniec ostatniej strzałki = rysowana krzywa
 
 % --- Okno wykresu ---
-fig = figure('Color', 'k', 'Position', [100 100 800 800]);
+ekran = get(groot, 'ScreenSize');            % [1 1 szerokość wysokość]
+bok   = min(800, round(0.75 * ekran(4)));    % okno musi zmieścić się na wysokość ekranu
+fig = figure('Color', 'k', 'Position', [100 100 bok bok]);
+movegui(fig, 'center');                      % okno na środek ekranu
 ax  = axes(fig, 'Color', 'k', 'XColor', 'none', 'YColor', 'none');
 hold(ax, 'on'); axis(ax, 'equal');
 zakres = 1.15 * max(abs(koncowki(:)));
@@ -48,7 +54,7 @@ kolo = exp(1i * linspace(0, 2*pi, 80));      % wzór okręgu jednostkowego
 promienie = abs(cN);
 
 % --- Animacja ---
-for k = 1:klatki
+for k = 1:obiegi*klatki
     lancuch = [0, koncowki(k, :)];           % od środka przez końce wszystkich strzałek
     srodki  = lancuch(1:end-1);
 
@@ -58,7 +64,8 @@ for k = 1:klatki
 
     set(h_okregi,  'XData', real(okregi),     'YData', imag(okregi));
     set(h_ramiona, 'XData', real(lancuch),    'YData', imag(lancuch));
-    set(h_slad,    'XData', real(slad(1:k)),  'YData', imag(slad(1:k)));
+    od = max(1, k - round(ogon * klatki));   % najstarszy punkt śladu, który jeszcze widać
+    set(h_slad,    'XData', real(slad(od:k)), 'YData', imag(slad(od:k)));
     set(h_punkt,   'XData', real(slad(k)),    'YData', imag(slad(k)));
     drawnow;
 

@@ -11,7 +11,7 @@ function [val] = rect_method(f_t, dt,n)
     %}
 
    t = 0:dt:1-dt;
-   angles =  -n * 2 * pi * t
+   angles =  -n * 2 * pi * t;
    rotate_multipliers = cos(angles) + 1i * sin(angles);
    integration_arg = f_t .* rotate_multipliers * dt;
    val = sum(integration_arg);
