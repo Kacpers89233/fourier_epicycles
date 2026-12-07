@@ -1,7 +1,7 @@
  %% Ładna animacja epicykli Fouriera
 
 % --- Parametry ---
-plik   = 'Test_kontur_3.png';
+plik   = 'Test_contour_3.png';
 M      = 512;
 N      = 128;
 klatki = M;              % liczba klatek animacji (jeden pełny obieg) domyslnie M

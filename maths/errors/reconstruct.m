@@ -1,5 +1,5 @@
-function slad = rekonstrukcja(c, N)
-    %   rekonstrukcja - odtwarza punkty konturu z 2N+1 strzałek.
+function slad = reconstruct(c, N)
+    %   reconstruct - odtwarza punkty konturu z 2N+1 strzałek.
     %   c    - wektor 1xM współczynników Fouriera (n = 0..M-1, bez fftshift)
     %   N    - liczba strzałek z każdej strony (n = -N..N), N < M/2
     %   slad - wektor 1xM odtworzonych punktów

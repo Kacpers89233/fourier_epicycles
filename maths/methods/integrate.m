@@ -1,5 +1,5 @@
-function c = c_calka(z, metoda)
-    %   c_calka - współczynniki Fouriera liczone wybraną metodą całkowania.
+function c = integrate(z, metoda)
+    %   integrate - współczynniki Fouriera liczone wybraną metodą całkowania.
     %   z      - wektor 1xM punktów konturu (dla Simpsona M parzyste)
     %   metoda - @rect_method albo @simp_method
     %   c      - wektor 1xM współczynników c_n, n = 0..M-1

@@ -1,4 +1,4 @@
-%% Punkt 4: czas DFT i FFT w zależności od M
+%% This script runs 
 clear; close all;
 
 Ms = 2.^(4:12);                              % M = 16, 32, ..., 4096
@@ -16,6 +16,7 @@ for i = 1:numel(Ms)
         end
     end
 end
+
 
 figure;
 plot(Ms, t, 'o-', 'LineWidth', 1.2);  grid on;

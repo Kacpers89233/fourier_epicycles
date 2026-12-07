@@ -1,9 +1,14 @@
-%% Punkt 6: MSE i błąd względny w zależności od N (przy stałym M)
+%% Analysis of MSE error and reference error.
+%% We keep M fix for 1024 and calculate the errors for different
+%% Ns number (numbers of arrows drawing) to show the differences in this aspect
+%% As a result 2 log plots for ref. error and MSE are create, and the table, 
+%% everyting put in the plots folder.
+
 clear; close all;
 
-plik = 'Test_kontur_3.png';
-M  = 1024;                                   % stała liczba punktów konturu
-Ns = 2.^(0:8);                               % N = 1, 2, 4, ..., 256 (musi być N < M/2)
+plik = 'Test_contour_3.png';                 % The file we are going to work on
+M  = 1024;                                   % Fix number of points on contour
+Ns = 2.^(0:8);                               % N = 1, 2, 4, ..., 256 (N < M/2)
 
 z = picture_reader(fullfile('contours', plik), M);
 close(gcf);                                  % picture_reader rysuje podgląd, zamykamy go
@@ -13,7 +18,7 @@ c = my_fft(z);
 mse   = zeros(size(Ns));
 ewzgl = zeros(size(Ns));
 for i = 1:numel(Ns);
-    [mse(i), ewzgl(i)] = errors(z, rekonstrukcja(c, Ns(i)));
+    [mse(i), ewzgl(i)] = errors(z, reconstruct(c, Ns(i)));
 end
 
 figure('Color', 'w', 'Position', [100 100 1100 450]);
@@ -39,7 +44,7 @@ disp(tabela);
 
 % --- Zapis do folderu output_data ---
 [~, rysunek] = fileparts(plik);              % nazwa rysunku bez ".png"
-nazwa = sprintf('bledy_%s_M%d', rysunek, M); % np. bledy_Test_kontur_3_M1024
+nazwa = sprintf('bledy_%s_M%d', rysunek, M); % np. bledy_Test_contour_3_M1024
 exportgraphics(uklad, fullfile('output_data', 'plots', [nazwa '.png']), 'Resolution', 300);
 writetable(tabela, fullfile('output_data', 'tables', [nazwa '.xlsx']), 'WriteMode', 'replacefile');
 
