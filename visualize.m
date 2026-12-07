@@ -5,8 +5,7 @@ M      = 512;
 N      = 128;
 klatki = M;             
 obiegi = 2;             
-ogon   = 0.7;          
-zapisz_gif = false;  
+ogon   = 0.7;           
 count_error = true;
 
 
@@ -66,8 +65,4 @@ for k = 1:obiegi*klatki
     set(h_slad,    'XData', real(slad(od:k)), 'YData', imag(slad(od:k)));
     set(h_punkt,   'XData', real(slad(k)),    'YData', imag(slad(k)));
     drawnow;
-
-    if zapisz_gif
-        exportgraphics(fig, 'epicykle.gif', 'Append', k > 1);
-    end
 end

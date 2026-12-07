@@ -5,10 +5,10 @@ clear; close all;
 
 plik = 'Test_contour_3.png';                 % kontur, na którym mierzymy czas
 Ms = 2.^(4:12);                              % M = 16, 32, ..., 4096
-metody = {'DFT pętle',   @my_dft_loop, 1024; % nazwa, funkcja, maksymalne M
-    'DFT macierz', @my_dft,      4096;
-    'FFT własne',  @my_fft,      4096;
-    'fft MATLAB',  @fft,         4096};
+metody = {'DFT loops',   @my_dft_loop, 1024; % nazwa, funkcja, maksymalne M
+    'DFT matrix', @my_dft,      4096;
+    'Own FFT',     @my_fft,      4096;
+    'MATLAB fft',  @fft,         4096};
 t = nan(numel(Ms), size(metody, 1));         % czasy: wiersz = M, kolumna = metoda
 
 for i = 1:numel(Ms)
@@ -26,8 +26,8 @@ end
 figure;
 plot(Ms, t, 'o-', 'LineWidth', 1.2);  grid on;
 legend(metody(:, 1), 'Location', 'northwest');
-xlabel('Liczba punktów M');  ylabel('Czas [s]');
-title(sprintf('Czas działania DFT i FFT w zależności od M (%s)', plik), ...
+xlabel('Number of points M');  ylabel('Time [s]');
+title(sprintf('DFT and FFT running time vs. M (%s)', plik), ...
     'Interpreter', 'none');                  % bez tego "_" w nazwie pliku robi indeks dolny
 
 tabela = array2table([Ms.' t], 'VariableNames', ['M', metody(:, 1).']);
@@ -35,14 +35,14 @@ disp(tabela);
 
 % --- Zapis do folderu output_data ---
 [~, rysunek] = fileparts(plik);              % nazwa rysunku bez ".png"
-nazwa = sprintf('czas_dft_fft_%s', rysunek); % np. czas_dft_fft_Test_contour_3
+nazwa = sprintf('time_dft_fft_%s', rysunek); % np. time_dft_fft_Test_contour_3
 exportgraphics(gcf, fullfile('output_data', 'plots', [nazwa '.png']), 'Resolution', 300);
 writetable(tabela, fullfile('output_data', 'tables', [nazwa '.xlsx']), 'WriteMode', 'replacefile');
 
 % --- Tabelka jako obrazek ---
 wys  = 40 + 26 * height(tabela);             % wysokość dopasowana do liczby wierszy
 okno = uifigure('Color', 'w', 'Position', [100 100 700 wys+50]);
-uilabel(okno, 'Text', sprintf('Czas działania DFT i FFT w zależności od M [s] (%s)', plik), ...
+uilabel(okno, 'Text', sprintf('DFT and FFT running time vs. M [s] (%s)', plik), ...
     'Position', [10 wys+15 680 25], 'HorizontalAlignment', 'center', ...
     'FontSize', 15, 'FontWeight', 'bold', 'FontColor', 'k');
 tab = uitable(okno, 'Data', tabela, 'Position', [10 10 680 wys]);

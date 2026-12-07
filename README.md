@@ -9,7 +9,7 @@ A MATLAB project that takes a black-and-white drawing and redraws its outline us
 
 | Input drawing | Reconstruction error vs. number of harmonics |
 |:---:|:---:|
-| <img src="contours/Test_contour_3.png" width="240" alt="Input drawing: a looped arrow"> | <img src="output_data/plots/bledy_Test_contour_3_M1024.png" width="540" alt="MSE and relative error falling as N grows"> |
+| <img src="contours/Test_contour_3.png" width="240" alt="Input drawing: a looped arrow"> | <img src="output_data/plots/errors_Test_contour_3_M1024.png" width="540" alt="MSE and relative error falling as N grows"> |
 
 ## How it works
 
@@ -60,7 +60,6 @@ Put a colour-mode (RGB) PNG with one dark, connected shape on a light background
 | `plik` | file name of the drawing |
 | `M`, `N` | number of points and harmonics |
 | `obiegi` | number of times the outline is traced |
-| `zapisz_gif` | set to `true` to save the animation as `epicykle.gif` (slow: every frame is exported) |
 
 Only the longest outline in the image is traced, so separate shapes and inner holes are ignored.
 
@@ -92,8 +91,6 @@ fourier_epicycles/
 
 ## Experiments
 
-Labels in the plots and tables are in Polish; the captions below explain what they show.
-
 ### `errors_comparison` – how many arrows are enough?
 
 Reconstructs one drawing with `N` from 1 to 256 (`M = 1024`) and reports the mean squared error and the relative error.
@@ -106,7 +103,7 @@ Computes the coefficients with both integration rules and compares the relative 
 
 **Result:** the simpler method wins. Both give nearly identical errors for small `N`, but as `N` approaches `M/2`, Simpson's error climbs to 33% while the rectangle rule's falls to 0.02%. Simpson's alternating weights (4, 2, 4, 2, …) leak the large low-frequency coefficients into the highest frequencies. The rectangle rule on evenly spaced points is exactly the DFT, so it has no such problem.
 
-<img src="output_data/plots/metody_Test_contour_2_M1024_zblizenie.png" width="600" alt="Relative error for N from 300 to 511: rectangle rule and Simpson's rule">
+<img src="output_data/plots/methods_Test_contour_2_M1024_zoom.png" width="600" alt="Relative error for N from 300 to 511: rectangle rule and Simpson's rule">
 
 *Relative error for `N` from 300 to 511. Solid blue: rectangle rule. Dashed orange: Simpson's rule.*
 
@@ -116,14 +113,14 @@ Times four implementations on the same drawing, for `M` from 16 to 4096.
 
 | Implementation | `M = 1024` | `M = 4096` |
 |---|---:|---:|
-| DFT, nested loops | 98.7 ms | not measured |
-| DFT, matrix form | 9.3 ms | 107.9 ms |
-| Our recursive FFT | 3.0 ms | 12.4 ms |
-| MATLAB's built-in `fft` | 0.005 ms | 0.016 ms |
+| DFT, nested loops | 85.0 ms | not measured |
+| DFT, matrix form | 6.6 ms | 101.6 ms |
+| Our recursive FFT | 2.6 ms | 23.9 ms |
+| MATLAB's built-in `fft` | 0.005 ms | 0.055 ms |
 
-**Result:** the DFT needs on the order of `M²` operations and the FFT only `M log M`, so the gap widens as `M` grows. At `M = 4096` our FFT is about 9 times faster than the matrix DFT. MATLAB's optimised `fft` remains far ahead of both. Exact times depend on the computer.
+**Result:** the DFT needs on the order of `M²` operations and the FFT only `M log M`, so the gap widens as `M` grows. At `M = 4096` our FFT is about 4 times faster than the matrix DFT. MATLAB's optimised `fft` remains far ahead of both. Exact times depend on the computer.
 
-<img src="output_data/plots/czas_dft_fft_Test_contour_3.png" width="600" alt="Running time of the DFT and FFT implementations as a function of M">
+<img src="output_data/plots/time_dft_fft_Test_contour_3.png" width="600" alt="Running time of the DFT and FFT implementations as a function of M">
 
 *Running time in seconds. Blue: loop DFT. Orange: matrix DFT. Yellow: our FFT. Purple: built-in `fft`.*
 

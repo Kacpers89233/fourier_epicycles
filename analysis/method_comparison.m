@@ -29,24 +29,24 @@ hold on;
 loglog(Ns, e_simp, 's--', 'LineWidth', 1.5, 'Color', [0.85 0.33 0.1], 'MarkerFaceColor', [0.85 0.33 0.1]);
 grid on;  xticks(2.^(0:9));  xlim([1 512]);
 ylim([10^floor(log10(min([e_rect e_simp]))), 100]);     % dół osi: pełna potęga 10 pod najmniejszym błędem
-legend({'Metoda prostokątów', 'Metoda Simpsona'}, 'Location', 'southwest');
-xlabel('Liczba harmonicznych N');  ylabel('Błąd względny [%]');
-title(sprintf('Metoda prostokątów i Simpsona (%s, M = %d)', plik, M), 'Interpreter', 'none');
+legend({'Rectangle rule', 'Simpson''s rule'}, 'Location', 'southwest');
+xlabel('Number of harmonics N');  ylabel('Relative error [%]');
+title(sprintf('Rectangle rule vs. Simpson''s rule (%s, M = %d)', plik, M), 'Interpreter', 'none');
 
 tabela = table(Ns.', e_rect.', e_simp.', ...
-    'VariableNames', {'N', 'Prostokąty [%]', 'Simpson [%]'});
+    'VariableNames', {'N', 'Rectangle [%]', 'Simpson [%]'});
 disp(tabela);
 
 % --- Zapis do folderu output_data ---
 [~, rysunek] = fileparts(plik);              % nazwa rysunku bez ".png"
-nazwa = sprintf('metody_%s_M%d', rysunek, M);
+nazwa = sprintf('methods_%s_M%d', rysunek, M);
 exportgraphics(gcf, fullfile('output_data', 'plots', [nazwa '.png']), 'Resolution', 300);
 writetable(tabela, fullfile('output_data', 'tables', [nazwa '.xlsx']), 'WriteMode', 'replacefile');
 
 % --- Tabelka jako obrazek ---
 wys  = 40 + 26 * height(tabela);             % wysokość dopasowana do liczby wierszy
 okno = uifigure('Color', 'w', 'Position', [100 100 500 wys+50]);
-uilabel(okno, 'Text', sprintf('Błąd względny metod (%s, M = %d)', plik, M), ...
+uilabel(okno, 'Text', sprintf('Relative error of both methods (%s, M = %d)', plik, M), ...
     'Position', [10 wys+15 480 25], 'HorizontalAlignment', 'center', ...
     'FontSize', 15, 'FontWeight', 'bold', 'FontColor', 'k');
 tab = uitable(okno, 'Data', tabela, 'Position', [10 10 480 wys]);
@@ -71,18 +71,18 @@ hold on;
 semilogy(Nz, ez_simp, '--', 'LineWidth', 2, 'Color', [0.85 0.33 0.1]);
 grid on;  xticks([300:20:500, 511]);  xlim([300 512]);
 ylim([10^floor(log10(min([ez_rect ez_simp]))), 100]);
-legend({'Metoda prostokątów', 'Metoda Simpsona'}, 'Location', 'northwest');
-xlabel('Liczba harmonicznych N');  ylabel('Błąd względny [%]');
-title(sprintf('Zbliżenie na N od 300 do 511 (%s, M = %d)', plik, M), 'Interpreter', 'none');
+legend({'Rectangle rule', 'Simpson''s rule'}, 'Location', 'northwest');
+xlabel('Number of harmonics N');  ylabel('Relative error [%]');
+title(sprintf('Zoom on N from 300 to 511 (%s, M = %d)', plik, M), 'Interpreter', 'none');
 
 % --- Tabela: tylko wybrane N, gęściej pod koniec ---
 wybrane = ismember(Nz, [300 350 400 450 480 490 500 505 508 510 511]);
 tabela_z = table(Nz(wybrane).', ez_rect(wybrane).', ez_simp(wybrane).', ...
-    'VariableNames', {'N', 'Prostokąty [%]', 'Simpson [%]'});
+    'VariableNames', {'N', 'Rectangle [%]', 'Simpson [%]'});
 disp(tabela_z);
 
 % --- Zapis do folderu output_data ---
-nazwa_z = [nazwa '_zblizenie'];
+nazwa_z = [nazwa '_zoom'];
 exportgraphics(gcf, fullfile('output_data', 'plots', [nazwa_z '.png']), 'Resolution', 300);
 writetable(tabela_z, fullfile('output_data', 'tables', [nazwa_z '.xlsx']), 'WriteMode', 'replacefile');
 writetable(tabela_z, fullfile('output_data', 'tables', [nazwa_z '.csv']));
@@ -90,7 +90,7 @@ writetable(tabela_z, fullfile('output_data', 'tables', [nazwa_z '.csv']));
 % --- Tabelka jako obrazek ---
 wys  = 40 + 26 * height(tabela_z);
 okno = uifigure('Color', 'w', 'Position', [100 100 500 wys+50]);
-uilabel(okno, 'Text', sprintf('Błąd względny dla N od 300 do 511 (%s, M = %d)', plik, M), ...
+uilabel(okno, 'Text', sprintf('Relative error for N from 300 to 511 (%s, M = %d)', plik, M), ...
     'Position', [10 wys+15 480 25], 'HorizontalAlignment', 'center', ...
     'FontSize', 15, 'FontWeight', 'bold', 'FontColor', 'k');
 tab = uitable(okno, 'Data', tabela_z, 'Position', [10 10 480 wys]);
