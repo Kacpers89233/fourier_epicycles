@@ -1,24 +1,27 @@
 function [complexes] = picture_reader(path,n)
     %{
-    Funkcja przyjmuje jako argumenty ścieżkę do pliku png oraz liczbę
-    punktów na które ma podzielić kontur. Zwraca macierz 1 na N liczb zespolonych
-    tworzących kontur.
-    IMP : returns f(t) without doubling the last element
+        Function changes the raw black contour into the vector of n
+        equally distributed points lying on the contour
+        path - path to the .png file with contour
+        n - number of complex numbers we want to describe the contour
+        Output : 
+        complexes - 1 x M vector of complex numbers describing the contour
     %}
 
-    %Wczytanie
+    %Loading an image 
     image = imread(path);
     image = rgb2gray(image);
     image = image > 128;
     image = 1 - image;
     [rows,columns] = size(image);
 
-    %Znalezienie konturu
+    %Finding a contour
     C_matrix = contourc(image, [0.5 0.5]);
     pixels = C_matrix(:,2:end);
-    %Konieczne ze względu na to że contourc obraca nasz obraz
-    % contourc może zwrócić kilka konturów; każdy zaczyna się kolumną nagłówka
-    % [poziom; liczba punktów]. Wybieramy najdłuższy kontur.
+
+    %The function contourc returns the matrix 2 by M where M is the 
+    %number of points on the contour. If there is more than one contours 
+    %it returns all of them this code is to ignore that.
     pixels = [];
     k = 1;
     while k < size(C_matrix, 2)
@@ -29,8 +32,10 @@ function [complexes] = picture_reader(path,n)
         end
         k = k + K + 1;
     end
+    %Because contourc inverses the y axis
     pixels(2,:) = pixels(2,:) * -1;
-    %Liczenie odległości
+
+    %Counting the distances on the contour
     dx = diff(pixels(1,:));
     dy = diff(pixels(2,:));
     d = sqrt(dx.^2 + dy.^2);
@@ -40,27 +45,19 @@ function [complexes] = picture_reader(path,n)
     size(pixels);
     size(dx);
 
-    %Wybór punktów równomiernie rozmieszczonych
+    %We choose n equally distributed points
     point_distances = [0:length/n:length - length/n];
     indexes = discretize(point_distances, cum_d);
-    %To jest po to żeby uwzględnić też pierwszy punkt
+
+    %We want to include 1st point
     indexes(isnan(indexes)) = 0;
     indexes = indexes + 1;
 
-    %Wybór jakie piksele na rysunku będą odpowiadały kolejnym punktom
+    %We choose which pixels are goint to be set to be points of the contour
     points = pixels(:,indexes);
     complexes = points(1,:) + 1i * points(2,:);
 
-    % Poniżej podaje inny sposób, który pomaga wyliczyć
-    % dokładne wsp. punktów w tych odległościach
-    % s = [0, cum_d];
-    % t = (0:n-1) * length / n;
-    % x = interp1(s, pixels(1,:), t);
-    % y = interp1(s, pixels(2,:), t);
-    % complexes = x + 1i * y;
-
-
-    %Wykres - nie jest konieczny na razie tylko dla pokazu
+    %The plot - it is not highly necessary here.
     plot(complexes,'.');
     xlim([0 columns]);
     ylim([-rows 0]);

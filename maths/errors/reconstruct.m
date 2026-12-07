@@ -1,11 +1,21 @@
-function slad = reconstruct(c, N)
-    %   reconstruct - odtwarza punkty konturu z 2N+1 strzałek.
-    %   c    - wektor 1xM współczynników Fouriera (n = 0..M-1, bez fftshift)
-    %   N    - liczba strzałek z każdej strony (n = -N..N), N < M/2
-    %   slad - wektor 1xM odtworzonych punktów
+function path = reconstruct(c, N)
+    %{
+        reconstruct - reconstruct M points of the contour
+        the function is used to compare errors Simpson vs rect method.
+        c - vector 1xM of cn factors (n = 0..M-1, without fftshift)
+        2N is number of arrows we use to draw (n = -N..N), N < M/2
+        Output:
+        path - vector 1xM of reconstructed points
+    %}
+
+    %fftshift makes the vector c indexed in a way -n : n not 0 : 2n
     M = numel(c);
-    idx = mod(-N:N, M) + 1;       % pozycje strzałek n = -N..N w tablicy c
-    cN = zeros(1, M);
-    cN(idx) = c(idx);             % zostaw tylko te strzałki
-    slad = M * ifft(cN);
+    c = fftshift(c);                  
+    srodek = M/2 + 1;
+    n  = -N:N;                         
+    cN = c(srodek-N : srodek+N);         
+
+    t = (0:M-1) / M;                  
+    ramiona = cN .* exp(2i * pi * t.' * n);   
+    path = sum(ramiona, 2).';             
 end

@@ -1,6 +1,6 @@
-%% Uruchom raz po włączeniu MATLAB-a, przed innymi skryptami
-folder = fileparts(mfilename('fullpath'));   % główny folder projektu
-cd(folder);                                  % ścieżki w skryptach liczą się od tego miejsca
-addpath(genpath(fullfile(folder, 'maths'))); % maths i wszystkie jego podfoldery
+%% Sets all the file paths in the whole project, so it can work properly
+folder = fileparts(mfilename('fullpath'));  
+cd(folder);                                  
+addpath(genpath(fullfile(folder, 'maths'))); 
 addpath(fullfile(folder, 'analysis'));
 clear folder;

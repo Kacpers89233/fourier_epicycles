@@ -1,8 +1,11 @@
 function c = my_fft(z)
-%   FFT - Szybka transformata Fouriera.
-%   c = my_fft(z)
-%   z - wektor M liczb zespolonych (punkty konturu), M = potęga 2
-%   c - wektor 1xM współczynników c_n dla n = 0..M-1
+   %{
+    FFT - Fast Fourier Transform  
+    z - vector 1xM of complex numbers (contour points)
+    Output :
+    c - vector 1xM factors c_n, n = 0..M-1;
+   %}
+
     z = z(:).';
     M = length(z);
     if M < 1 || bitand(M, M-1) ~= 0

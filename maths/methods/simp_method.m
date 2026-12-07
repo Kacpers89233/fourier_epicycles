@@ -13,10 +13,10 @@ function [val] = simp_method(f_t,dt,n)
     f_t = [f_t, f_t(1)];  
 
     if mod(length(f_t), 2) == 0 || length(f_t) < 3
-        error(['Długość f(t) w argumencie musi być parzysta (wtedy po domknięciu' ...
-            'otrzymamy nieparzystą']);
+        error(['Length of f_t + one point f_t(1) must be odd number']);
     end
 
+    %Setting the weights for the sequence of f values
     multiplyer_vector = ones(1,length(f_t));
     multiplyer_vector(2:2:end) = 4;
     multiplyer_vector(3:2:end) = 2;
@@ -27,9 +27,10 @@ function [val] = simp_method(f_t,dt,n)
 
     t = 0:dt:1;
 
+    %Same as in rect_method
     angles =  -n * 2 * pi * t;
     rotate_multipliers = cos(angles) + 1i * sin(angles);
     integration_arg = f_t .* rotate_multipliers * dt/3;
-
     val = sum(integration_arg);
+    
 end

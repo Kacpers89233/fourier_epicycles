@@ -1,8 +1,10 @@
 function c = my_dft_loop(z)
-%   my_dft_loop - dyskretna transformata Fouriera liczona w pętlach.
-%   c = my_dft_loop(z)
-%   z - wektor 1xM liczb zespolonych (punkty konturu)
-%   c - wektor 1xM współczynników c_n, n = 0..M-1
+ %{
+    my_dft_loop - Discrete Fourier Transform, vectorized code
+    z - vector 1xM of complex numbers (contour points)
+    Output :
+    c - vector 1xM factors c_n, n = 0..M-1;
+ %}
 
 M = length(z);
 c = zeros(1, M);

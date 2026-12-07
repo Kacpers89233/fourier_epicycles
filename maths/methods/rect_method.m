@@ -7,7 +7,7 @@ function [val] = rect_method(f_t, dt,n)
         f_t : vector of function values (point for angle 0 appears only
         once)
         dt : small step we make in calculating a sum
-        n : index of cn (scalar)
+        n : index of cn that we want to count (scalar)
     %}
 
    t = 0:dt:1-dt;

@@ -1,11 +1,14 @@
-function [blad, bladwzgld] = errors(input, output)
-    %   errors - błędy między wczytanym konturem a odtworzonym.
-    %   input     - punkty wczytanego konturu
-    %   output    - punkty odtworzone w tych samych chwilach t
-    %   blad      - MSE
-    %   bladwzgld - błąd względny (0.01 = 1%)
+function [blad, bladwzgld] = errors(png_points, our_points)
+    %{
+        We calculate the MSE error and reference error of our epicycles
+        our_points. 
+        png_points : 1:M vector of complex numbers that we read from the
+        test contour
+        our_points : The points we calculate using some amount of arrows
+        (for n_arrows = M error should be very close to zero or zero)
+    %}
 
-    d = input(:) - output(:);     % (:) robi z obu kolumny, więc nie trzeba transponować
+    d = png_points(:) - our_points(:);     
     blad = mean(abs(d).^2);
-    bladwzgld = norm(d) / norm(input(:));
+    bladwzgld = norm(d) / norm(png_points(:));
 end

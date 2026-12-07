@@ -1,40 +1,38 @@
- %% Ładna animacja epicykli Fouriera
-
-% --- Parametry ---
+%Animation of fourier cycles for a particle image, number of points on
+%contour and number of arrows
 plik   = 'Test_contour_3.png';
 M      = 512;
 N      = 128;
-klatki = M;              % liczba klatek animacji (jeden pełny obieg) domyslnie M
-obiegi = 2;              % ile razy obiegamy kontur
-ogon   = 0.7;            % jaka część obiegu zostaje widoczna (0.5 = pół konturu, 1 = linia nie znika)
-zapisz_gif = false;  % true = zapis do pliku epicykle.gif
+klatki = M;             
+obiegi = 2;             
+ogon   = 0.7;          
+zapisz_gif = false;  
 count_error = true;
 
-% --- Dane: punkty i współczynniki ---
+
 z = picture_reader(fullfile('contours', plik), M);
-close(gcf);                      % picture_reader rysuje podgląd, zamykamy go
-z = z - mean(z);                 % środek kształtu w (0, 0)
+close(gcf);                      
+z = z - mean(z);                
 
-c = fftshift(my_fft(z));         % c_{-M/2} ... c_0 ... c_{M/2-1}
+c = fftshift(my_fft(z));  
 srodek = M/2 + 1;
-n  = -N:N;                       % numery strzałek
-cN = c(srodek-N : srodek+N);     % ich współczynniki
+n  = -N:N;                       
+cN = c(srodek-N : srodek+N);    
 
-[~, kolejnosc] = sort(abs(cN), 'descend');   % strzałki od najdłuższej
+[~, kolejnosc] = sort(abs(cN), 'descend');  
 n  = n(kolejnosc);
 cN = cN(kolejnosc);
 
-% --- Pozycje strzałek we wszystkich klatkach naraz ---
-t = (0:obiegi*klatki-1) / klatki;            % chwile t z [0, obiegi)
-ramiona  = cN .* exp(2i * pi * t.' * n);     % klatki x (2N+1): każda strzałka w każdej chwili
-koncowki = cumsum(ramiona, 2);               % końce kolejnych strzałek (łańcuch)
-slad     = koncowki(:, end);                 % koniec ostatniej strzałki = rysowana krzywa
+t = (0:obiegi*klatki-1) / klatki;           
+ramiona  = cN .* exp(2i * pi * t.' * n);    
+koncowki = cumsum(ramiona, 2);               
+slad     = koncowki(:, end);           
 
-% --- Okno wykresu ---
-ekran = get(groot, 'ScreenSize');            % [1 1 szerokość wysokość]
-bok   = min(800, round(0.75 * ekran(4)));    % okno musi zmieścić się na wysokość ekranu
+%Plot
+ekran = get(groot, 'ScreenSize');      
+bok   = min(800, round(0.75 * ekran(4)));  
 fig = figure('Color', 'k', 'Position', [100 100 bok bok]);
-movegui(fig, 'center');                      % okno na środek ekranu
+movegui(fig, 'center');                      
 ax  = axes(fig, 'Color', 'k', 'XColor', 'none', 'YColor', 'none');
 hold(ax, 'on'); axis(ax, 'equal');
 zakres = 1.15 * max(abs(koncowki(:)));
@@ -42,7 +40,7 @@ axis(ax, [-1 1 -1 1] * zakres);
 title(ax, sprintf('Epicykle Fouriera: %d strzałek', 2*N+1), ...
     'Color', 'w', 'FontSize', 14);
 
-plot(ax, real([z z(1)]), imag([z z(1)]), ...          % oryginał w tle
+plot(ax, real([z z(1)]), imag([z z(1)]), ...        
     'Color', [1 1 1 0.15], 'LineWidth', 1);
 h_okregi  = plot(ax, NaN, NaN, 'Color', [0.45 0.45 0.6], 'LineWidth', 0.5);
 h_ramiona = plot(ax, NaN, NaN, 'Color', [0.9 0.9 1], 'LineWidth', 1);
@@ -50,21 +48,21 @@ h_slad    = plot(ax, NaN, NaN, 'Color', [1 0.8 0.2], 'LineWidth', 2.5);
 h_punkt   = plot(ax, NaN, NaN, 'o', 'MarkerSize', 6, ...
     'MarkerFaceColor', [1 0.4 0.2], 'MarkerEdgeColor', 'none');
 
-kolo = exp(1i * linspace(0, 2*pi, 80));      % wzór okręgu jednostkowego
+kolo = exp(1i * linspace(0, 2*pi, 80));   
 promienie = abs(cN);
 
 % --- Animacja ---
 for k = 1:obiegi*klatki
-    lancuch = [0, koncowki(k, :)];           % od środka przez końce wszystkich strzałek
+    lancuch = [0, koncowki(k, :)];        
     srodki  = lancuch(1:end-1);
 
-    okregi = srodki.' + promienie.' .* kolo; % (2N+1) x 80: okrąg wokół początku każdej strzałki
+    okregi = srodki.' + promienie.' .* kolo; 
     okregi = [okregi, NaN(numel(srodki), 1)].';
-    okregi = okregi(:).';                    % jeden długi wektor, okręgi rozdzielone NaN
+    okregi = okregi(:).';                 
 
     set(h_okregi,  'XData', real(okregi),     'YData', imag(okregi));
     set(h_ramiona, 'XData', real(lancuch),    'YData', imag(lancuch));
-    od = max(1, k - round(ogon * klatki));   % najstarszy punkt śladu, który jeszcze widać
+    od = max(1, k - round(ogon * klatki)); 
     set(h_slad,    'XData', real(slad(od:k)), 'YData', imag(slad(od:k)));
     set(h_punkt,   'XData', real(slad(k)),    'YData', imag(slad(k)));
     drawnow;
