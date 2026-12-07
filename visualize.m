@@ -1,6 +1,6 @@
 %Animation of fourier cycles for a particle image, number of points on
 %contour and number of arrows
-plik   = 'Test_contour_3.png';
+plik   = 'glove.png';
 M      = 512;
 N      = 128;
 klatki = M;             
@@ -65,4 +65,5 @@ for k = 1:obiegi*klatki
     set(h_slad,    'XData', real(slad(od:k)), 'YData', imag(slad(od:k)));
     set(h_punkt,   'XData', real(slad(k)),    'YData', imag(slad(k)));
     drawnow;
+
 end
