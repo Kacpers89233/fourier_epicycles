@@ -90,7 +90,7 @@ Only the longest outline in the image is traced, so separate shapes and inner ho
 
 **Drawing an object**
 
-Put the photo in a `photos/` folder in the project (git ignores it) and run:
+Create a `photos/` folder in the project yourself (it is not in the repository, because git ignores it), put the photo there and run:
 
 ```matlab
 setup
@@ -106,7 +106,7 @@ Tips for a good result:
 - `.jpg`, `.png` or `.webp` (convert iPhone `.heic` photos first),
 - a short description, optionally with where the object is ("the black glove on the left").
 
-Each run uses a small part of your Claude usage limit.
+Each run uses a small part of your Claude usage limit: about 2% of the Pro plan's 5-hour limit with Opus 5.5 at medium effort.
 
 ## Project structure
 
