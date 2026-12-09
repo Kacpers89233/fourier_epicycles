@@ -1,0 +1,12 @@
+# Python packages for tools/cut_silhouette.py (turning a photo into a contour).
+# Install with: python -m pip install -r requirements.txt
+# Tested with opencv-python 5.1 and numpy 2.4.
+opencv-python>=4.8
+numpy>=1.24
+
+# photo_to_contour.m also needs Claude Code (not a Python package, pip does not
+# install it). Install it in PowerShell:
+#   irm https://claude.ai/install.ps1 | iex
+# then run "claude" once and log in with your Claude subscription (e.g. Pro),
+# not with an Anthropic Console / API account. Restart MATLAB afterwards.
+# Tested with Claude Code 2.1.340.

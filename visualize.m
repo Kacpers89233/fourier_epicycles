@@ -1,11 +1,11 @@
 %Animation of fourier cycles for a particle image, number of points on
 %contour and number of arrows
-plik   = 'glove.png';
+plik   = 'sluchawka.png';
 M      = 512;
 N      = 128;
 klatki = M;             
 obiegi = 2;             
-ogon   = 0.7;           
+ogon   = 0.9;           
 count_error = true;
 
 
