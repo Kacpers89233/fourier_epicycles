@@ -101,7 +101,8 @@ It usually takes up to a few minutes. A window then shows the outline on the pho
 
 Tips for a good result:
 
-- one object, whole in the frame, on a background of a clearly different colour,
+- the object should be **large, sharp and contrasting with the background**: let it fill most of the photo, keep it in focus and put it on a background of a clearly different colour or brightness (e.g. a dark object on a light table),
+- one object, whole in the frame,
 - soft light without strong shadows,
 - `.jpg`, `.png` or `.webp` (convert iPhone `.heic` photos first),
 - a short description, optionally with where the object is ("the black glove on the left").

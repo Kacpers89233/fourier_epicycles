@@ -1,4 +1,14 @@
 function [] = photo_to_contour(path,text)
+    %{
+        This function takes the photo of any object as argument, generates
+        its contour using Claude Code and puts the contours to the contour
+        folder, so it is ready to use in other scripts
+        path : path to the file with our photo (recommended to keep photos
+        in fourier_epicycles/photos/.
+        text : Short description telling Claude which object on the phoot
+        should he be looking for eg : a big white hat on the left side of
+        the picture
+    %}
 
     %Checking if the photo exists
     if ~isfile(path)
