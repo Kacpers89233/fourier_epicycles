@@ -4,7 +4,7 @@
 %% and table are created and put to the output_data
 clear; close all;
 
-plik = 'Test_contour_2.png';
+plik = 'dual_arrows.png';
 M  = 1024;                                   % stała liczba punktów konturu (parzysta)
 Ns = [2.^(0:8), 384, 511];                   % N = 1, 2, 4, ..., 256, 384, 511 (musi być N < M/2)
 

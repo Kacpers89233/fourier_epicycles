@@ -3,7 +3,7 @@
 %% M are tested where M is the number of points we divide the contour for.
 clear; close all;
 
-plik = 'glove.png';                 % kontur, na którym mierzymy czas
+plik = 'dual_arrows.png';                 % kontur, na którym mierzymy czas
 Ms = 2.^(4:12);                              % M = 16, 32, ..., 4096
 metody = {'DFT loops',   @my_dft_loop, 1024; % nazwa, funkcja, maksymalne M
     'DFT matrix', @my_dft,      4096;

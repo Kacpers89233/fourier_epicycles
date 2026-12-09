@@ -1,6 +1,6 @@
 %Animation of fourier cycles for a particle image, number of points on
 %contour and number of arrows
-plik   = 'sluchawka.png';
+plik   = 'dual_arrows.png';
 M      = 512;
 N      = 128;
 klatki = M;             

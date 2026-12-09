@@ -5,13 +5,13 @@ A MATLAB project that takes a black-and-white drawing and redraws its outline us
 You can also draw your own object: take a photo, describe what is on it, and Claude turns it into a contour for the epicycles. See [Draw your own object from a photo](#draw-your-own-object-from-a-photo).
 
 <p align="center">
-  <img src="output_data/plots/epicycles.gif" width="480" alt="Animation: a chain of rotating arrows traces the drawing"><br>
-  <em>257 rotating arrows redrawing a test drawing (<code>M = 512</code>, <code>N = 128</code>)</em>
+  <img src="output_data/plots/epicycles.gif" width="480" alt="Animation: a chain of rotating arrows traces a forked arrow sign"><br>
+  <em>257 rotating arrows redrawing <code>dual_arrows.png</code> (<code>M = 512</code>, <code>N = 128</code>)</em>
 </p>
 
 | Input drawing | Reconstruction error vs. number of harmonics |
 |:---:|:---:|
-| <img src="contours/Test_contour_3.png" width="240" alt="Input drawing: a looped arrow"> | <img src="output_data/plots/errors_Test_contour_3_M1024.png" width="540" alt="MSE and relative error falling as N grows"> |
+| <img src="contours/dual_arrows.png" width="240" alt="Input drawing: an arrow that forks into two arrows"> | <img src="output_data/plots/errors_dual_arrows_M1024.png" width="540" alt="MSE and relative error falling as N grows"> |
 
 ## How it works
 
@@ -73,7 +73,7 @@ Only the longest outline in the image is traced, so separate shapes and inner ho
 |:---:|:---:|
 | <img src="output_data/plots/glove_photo.jpg" width="270" alt="Photo of a black glove on a wooden table"> | <img src="output_data/plots/glove_epicycles.gif" width="360" alt="Animation: rotating arrows draw the outline of the glove"> |
 
-*A photo of a glove and its contour `contours/glove.png`, drawn with `M = 512`, `N = 128`.*
+*A photo of a glove and the epicycles drawing its contour (`M = 512`, `N = 128`).*
 
 **One-time setup**
 
@@ -126,7 +126,7 @@ fourier_epicycles/
 │   ├── methods/                 # rectangle and Simpson integration
 │   └── errors/                  # reconstruction and error measures
 │
-├── contours/                    # six test drawings
+├── contours/                    # input drawings (dual_arrows.png)
 ├── output_data/
 │   ├── plots/                   # saved plots
 │   └── tables/                  # saved tables (.xlsx, .csv, .png)
@@ -140,15 +140,15 @@ fourier_epicycles/
 
 Reconstructs one drawing with `N` from 1 to 256 (`M = 1024`) and reports the mean squared error and the relative error.
 
-**Result:** the error falls quickly at first and then levels off. It drops from 50% at `N = 1` to about 1% at `N = 32` (65 arrows), while going up to `N = 256` only lowers it to 0.4%. The plot is at the top of this page.
+**Result:** the error falls quickly at first and then levels off. For `dual_arrows.png` it drops from 54% at `N = 1` to about 0.8% at `N = 32` (65 arrows), while going up to `N = 256` only lowers it to 0.25%. The plot is at the top of this page.
 
 ### `method_comparison` – rectangle rule or Simpson's rule?
 
 Computes the coefficients with both integration rules and compares the relative error of the resulting reconstructions (`M = 1024`).
 
-**Result:** the simpler method wins. Both give nearly identical errors for small `N`, but as `N` approaches `M/2`, Simpson's error climbs to 33% while the rectangle rule's falls to 0.02%. Simpson's alternating weights (4, 2, 4, 2, …) leak the large low-frequency coefficients into the highest frequencies. The rectangle rule on evenly spaced points is exactly the DFT, so it has no such problem.
+**Result:** the simpler method wins. Both give nearly identical errors for small `N`, but as `N` approaches `M/2`, Simpson's error climbs to 33% while the rectangle rule's falls to 0.003% (`dual_arrows.png`, `N = 511`). Simpson's alternating weights (4, 2, 4, 2, …) leak the large low-frequency coefficients into the highest frequencies. The rectangle rule on evenly spaced points is exactly the DFT, so it has no such problem.
 
-<img src="output_data/plots/methods_Test_contour_2_M1024_zoom.png" width="600" alt="Relative error for N from 300 to 511: rectangle rule and Simpson's rule">
+<img src="output_data/plots/methods_dual_arrows_M1024_zoom.png" width="600" alt="Relative error for N from 300 to 511: rectangle rule and Simpson's rule">
 
 *Relative error for `N` from 300 to 511. Solid blue: rectangle rule. Dashed orange: Simpson's rule.*
 
@@ -158,14 +158,14 @@ Times four implementations on the same drawing, for `M` from 16 to 4096.
 
 | Implementation | `M = 1024` | `M = 4096` |
 |---|---:|---:|
-| DFT, nested loops | 85.0 ms | not measured |
-| DFT, matrix form | 6.6 ms | 101.6 ms |
-| Our recursive FFT | 2.6 ms | 23.9 ms |
-| MATLAB's built-in `fft` | 0.005 ms | 0.055 ms |
+| DFT, nested loops | 101.6 ms | not measured |
+| DFT, matrix form | 9.2 ms | 109.5 ms |
+| Our recursive FFT | 3.0 ms | 12.7 ms |
+| MATLAB's built-in `fft` | 0.005 ms | 0.016 ms |
 
-**Result:** the DFT needs on the order of `M²` operations and the FFT only `M log M`, so the gap widens as `M` grows. At `M = 4096` our FFT is about 4 times faster than the matrix DFT. MATLAB's optimised `fft` remains far ahead of both. Exact times depend on the computer.
+**Result:** the DFT needs on the order of `M²` operations and the FFT only `M log M`, so the gap widens as `M` grows. At `M = 4096` our FFT is about 9 times faster than the matrix DFT. MATLAB's optimised `fft` remains far ahead of both. Exact times depend on the computer.
 
-<img src="output_data/plots/time_dft_fft_Test_contour_3.png" width="600" alt="Running time of the DFT and FFT implementations as a function of M">
+<img src="output_data/plots/time_dft_fft_dual_arrows.png" width="600" alt="Running time of the DFT and FFT implementations as a function of M">
 
 *Running time in seconds. Blue: loop DFT. Orange: matrix DFT. Yellow: our FFT. Purple: built-in `fft`.*
 

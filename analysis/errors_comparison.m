@@ -6,7 +6,7 @@
 
 clear; close all;
 
-plik = 'Test_contour_3.png';                 % The file we are going to work on
+plik = 'dual_arrows.png';                 % The file we are going to work on
 M  = 1024;                                   % Fix number of points on contour
 Ns = 2.^(0:8);                               % N = 1, 2, 4, ..., 256 (N < M/2)
 
