@@ -5,7 +5,7 @@ A MATLAB project that takes a black-and-white drawing and redraws its outline us
 You can also draw your own object: take a photo, describe what is on it, and Claude turns it into a contour for the epicycles. See [Draw your own object from a photo](#draw-your-own-object-from-a-photo).
 
 <p align="center">
-  <img src="output_data/plots/epicycles.gif" width="480" alt="Animation: a chain of rotating arrows traces a forked arrow sign"><br>
+  <img src="output_data/plots/epicycles_dual_arrows.gif" width="480" alt="Animation: a chain of rotating arrows traces a forked arrow sign"><br>
   <em>257 rotating arrows redrawing <code>dual_arrows.png</code> (<code>M = 512</code>, <code>N = 128</code>)</em>
 </p>
 
