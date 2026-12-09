@@ -2,6 +2,8 @@
 
 A MATLAB project that takes a black-and-white drawing and redraws its outline using nothing but rotating arrows (epicycles). The arrows come from a Fourier series whose coefficients are computed with our own numerical integration, DFT and FFT code. The project also measures how accurate and how fast these methods are.
 
+You can also draw your own object: take a photo, describe what is on it, and Claude turns it into a contour for the epicycles. See [Draw your own object from a photo](#draw-your-own-object-from-a-photo).
+
 <p align="center">
   <img src="output_data/plots/epicycles.gif" width="480" alt="Animation: a chain of rotating arrows traces the drawing"><br>
   <em>257 rotating arrows redrawing a test drawing (<code>M = 512</code>, <code>N = 128</code>)</em>
@@ -62,6 +64,43 @@ Put a colour-mode (RGB) PNG with one dark, connected shape on a light background
 | `obiegi` | number of times the outline is traced |
 
 Only the longest outline in the image is traced, so separate shapes and inner holes are ignored.
+
+### Draw your own object from a photo
+
+`photo_to_contour` turns a photo into a contour ready for `visualize`. Claude looks at the photo and outlines the object you describe, then `tools/cut_silhouette.py` finds its exact edge, smooths it and saves a black silhouette in `contours/`. Claude checks the result and corrects the outline if needed.
+
+**One-time setup**
+
+1. Install the Python packages (Python 3 is needed):
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+2. Install [Claude Code](https://code.claude.com/docs/en/setup) in PowerShell:
+   ```powershell
+   irm https://claude.ai/install.ps1 | iex
+   ```
+3. Run `claude` once and log in with your Claude subscription (a paid plan such as Pro). Do not choose an Anthropic Console / API account, which is billed separately.
+4. Restart MATLAB, so it can find the `claude` command.
+
+**Drawing an object**
+
+Put the photo in a `photos/` folder in the project (git ignores it) and run:
+
+```matlab
+setup
+photo_to_contour("photos/mug.jpg", "White mug on a desk")
+```
+
+It usually takes up to a few minutes. A window then shows the outline on the photo next to the silhouette, which is saved as `contours/mug.png` (or `mug_2.png`, … if that name is taken). Set `plik = 'mug.png'` in `visualize.m` and run `visualize`.
+
+Tips for a good result:
+
+- one object, whole in the frame, on a background of a clearly different colour,
+- soft light without strong shadows,
+- `.jpg`, `.png` or `.webp` (convert iPhone `.heic` photos first),
+- a short description, optionally with where the object is ("the black glove on the left").
+
+Each run uses a small part of your Claude usage limit.
 
 ## Project structure
 
