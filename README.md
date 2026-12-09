@@ -65,9 +65,15 @@ Put a colour-mode (RGB) PNG with one dark, connected shape on a light background
 
 Only the longest outline in the image is traced, so separate shapes and inner holes are ignored.
 
-### Draw your own object from a photo
+## Draw your own object from a photo
 
 `photo_to_contour` turns a photo into a contour ready for `visualize`. Claude looks at the photo and outlines the object you describe, then `tools/cut_silhouette.py` finds its exact edge, smooths it and saves a black silhouette in `contours/`. Claude checks the result and corrects the outline if needed.
+
+| Photo | Drawn by epicycles |
+|:---:|:---:|
+| <img src="output_data/plots/glove_photo.jpg" width="270" alt="Photo of a black glove on a wooden table"> | <img src="output_data/plots/glove_epicycles.gif" width="360" alt="Animation: rotating arrows draw the outline of the glove"> |
+
+*A photo of a glove and its contour `contours/glove.png`, drawn with `M = 512`, `N = 128`.*
 
 **One-time setup**
 
