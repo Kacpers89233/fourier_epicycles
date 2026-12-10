@@ -1,10 +1,11 @@
 %Animation of fourier cycles for a particle image, number of points on
 %contour and number of arrows
 plik   = 'dual_arrows.png';
-M      = 512;
-N      = 128;
-klatki = M;             
-obiegi = 2;             
+
+M      = 512; % Number of points the contour is divided into
+N      = 128; % Number of arrows
+klatki = M;   %Number of points of points on the contour we are going to draw
+obiegi = 2;   % How many times are we going to drive the contour 
 ogon   = 0.9;           
 count_error = true;
 

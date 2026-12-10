@@ -117,6 +117,8 @@ fourier_epicycles/
 ├── setup.m                      # run first: sets up the paths
 ├── visualize.m                  # epicycle animation
 ├── picture_reader.m             # PNG → M points on the outline
+├── photo_to_contour.m           # photo → contour, with Claude Code
+├── requirements.txt             # Python packages for tools/ (+ how to install Claude Code)
 │
 ├── analysis/                    # experiments, ready to run
 │   ├── errors_comparison.m      # error vs. number of harmonics
@@ -128,9 +130,13 @@ fourier_epicycles/
 │   ├── methods/                 # rectangle and Simpson integration
 │   └── errors/                  # reconstruction and error measures
 │
+├── tools/
+│   └── cut_silhouette.py        # cuts the object out of a photo, used by photo_to_contour
+│
 ├── contours/                    # input drawings (dual_arrows.png)
+├── photos/                      # your photos and their previews (create it yourself, ignored by git)
 ├── output_data/
-│   ├── plots/                   # saved plots
+│   ├── plots/                   # saved plots, the GIFs and the glove photo from this README
 │   └── tables/                  # saved tables (.xlsx, .csv, .png)
 │
 └── project_description_english.docx   # project brief (Polish: project_description.docx)
