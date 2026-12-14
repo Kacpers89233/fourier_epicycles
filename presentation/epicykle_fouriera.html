@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Epicykle Fouriera</title>
+<meta name="claude:search" content="Pięcioslajdowa prezentacja o epicyklach Fouriera na granatowym tle. Zawiera animację rysowania butelki przez 257 obracających się strzałek z powiększeniem końcówki, wzór szeregu Fouriera z kręcącymi się wektorami, interaktywne rysowanie sylwetki z wyborem liczby strzałek N oraz suwak pokazujący e do potęgi i theta na okręgu jednostkowym oraz wykres porównujący czas działania DFT i FFT.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<style>
+  :root{
+    --bg:#081333;        /* granat */
+    --ink:#EEF3FF;
+    --soft:#A9BCE6;
+    --cyan:#4FD8FF;
+    --gold:#FFC94A;
+    --green:#9BE77A;
+    --pink:#FF6FD8;
+    --line:#2A4A8A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:var(--bg);overflow:hidden}
+  body{font-family:'Inter',Arial,sans-serif;color:var(--ink)}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+  .slide{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;
+         align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s}
+  .slide.active{opacity:1;pointer-events:auto}
+  h1,h2{font-family:'Space Grotesk',Arial,sans-serif;text-align:center;letter-spacing:.04em}
+
+  /* 1 — tytuł */
+  #s1 h1{font-size:150px;font-weight:700;line-height:1.05;
+         background:linear-gradient(90deg,var(--cyan),#8FA8FF 55%,var(--gold));
+         -webkit-background-clip:text;background-clip:text;color:transparent}
+  #s1 .rule{width:520px;height:6px;border-radius:3px;margin:56px 0;background:var(--cyan);box-shadow:0 0 24px var(--cyan)}
+  #s1 .sub{font-size:52px;color:var(--ink);text-align:center;line-height:1.5}
+  #s1 .sub span{color:var(--soft);font-size:40px;letter-spacing:.2em;display:block;margin-bottom:8px}
+
+  /* nagłówki slajdów */
+  .head{position:absolute;top:56px;left:0;right:0;font-size:84px;font-weight:700}
+  .head .acc{color:var(--gold)}
+
+  canvas{display:block}
+
+  /* 3 — wzór */
+  #formula{display:grid;grid-template-columns:auto repeat(5,236px 56px) auto;column-gap:4px;align-items:center;margin-top:150px}
+  .f-lead,.f-tail{font-family:'Times New Roman',Georgia,serif;font-size:66px;font-style:italic;white-space:nowrap}
+  .term{font-family:'Times New Roman',Georgia,serif;font-size:66px;white-space:nowrap;text-align:center}
+  .term .c{color:var(--green);font-style:italic}
+  .term .c sub{font-size:34px;font-style:normal}
+  .term sup{font-size:36px;font-style:italic}
+  .term .n{color:var(--gold);font-style:normal}
+  .term .t{color:var(--pink)}
+  .pl{font-family:'Times New Roman',Georgia,serif;font-size:66px;text-align:center}
+  .wheel{display:flex;justify-content:center;margin-top:40px}
+  .dots{font-size:66px;text-align:center;color:var(--soft)}
+
+  /* krok po spacji */
+  .frag{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+  .frag.shown{opacity:1;transform:none}
+  #cn{display:flex;align-items:center;justify-content:center;margin-top:56px;
+      font-family:'Times New Roman',Georgia,serif;font-size:96px;font-style:italic;white-space:nowrap}
+  #cn .y{color:var(--gold)} #cn .p{color:var(--pink)} #cn .up{font-style:normal}
+  #cn sub{font-size:52px} #cn sup{font-size:52px;margin-left:6px}
+  #cn .int{display:inline-flex;align-items:center;margin:0 18px 0 28px}
+  #cn .int .sym{font-size:170px;font-style:normal;line-height:1}
+  #cn .int .lim{display:flex;flex-direction:column;justify-content:space-between;height:190px;
+                font-size:52px;font-style:normal;margin-left:4px}
+  #cn .eq{font-style:normal;margin:0 8px 0 24px}
+
+  /* 6 — DFT vs FFT */
+  #s6{justify-content:flex-start;padding-top:190px}
+  .lead6{font-family:'Space Grotesk',Arial,sans-serif;font-size:52px;font-weight:600;text-align:center}
+  .lead6 b{color:var(--cyan)}
+  .pills{display:flex;gap:56px;margin:28px 0 8px}
+  .pill{font-family:'Space Grotesk',Arial,sans-serif;font-size:52px;font-weight:700;padding:10px 40px;border-radius:22px;border:4px solid}
+  .pill.dft{color:var(--pink);border-color:var(--pink)}
+  .pill.fft{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 26px rgba(79,216,255,.35)}
+  .pill span{color:var(--ink);font-weight:400;margin-right:18px}
+  #chart text{font-family:'Inter',Arial,sans-serif;fill:var(--soft)}
+  #chart .ser{fill:none;stroke-width:5;stroke-dasharray:1;stroke-dashoffset:1}
+  #chart.go .ser{animation:draw 1.8s ease-out forwards}
+  #chart .pt{opacity:0} #chart.go .pt{animation:pop .3s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}} @keyframes pop{to{opacity:1}}
+
+  /* kontrolki */
+  .controls{display:flex;align-items:center;gap:48px;margin-top:24px}
+  button{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:700;color:var(--bg);
+         background:var(--cyan);border:none;border-radius:20px;padding:18px 56px;cursor:pointer;
+         box-shadow:0 0 30px rgba(79,216,255,.45)}
+  button.ghost{background:transparent;color:var(--cyan);border:4px solid var(--cyan);box-shadow:none}
+  .big{font-family:'Space Grotesk',Arial,sans-serif;font-size:56px;font-weight:700}
+  .big b{color:var(--gold)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:760px;height:14px;border-radius:7px;background:var(--line);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:50%;background:var(--gold);box-shadow:0 0 20px var(--gold);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:52px;height:52px;border-radius:50%;background:var(--gold);border:none;cursor:pointer}
+
+  /* 5 */
+  .euler{font-family:'Times New Roman',Georgia,serif;font-size:84px;text-align:center;margin-top:28px;white-space:nowrap}
+  .euler i{color:var(--gold)}
+  .euler sup{font-size:48px}
+
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 -->
+  <section class="slide active" id="s1">
+    <h1>EPICYKLE<br>FOURIERA</h1>
+    <div class="rule"></div>
+    <p class="sub"><span>AUTORZY</span>Kacper Siatkowski &nbsp;·&nbsp; Michał Jóźwik</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" id="s2">
+    <h2 class="head">Fourier Epicycles, <span class="acc">257</span> arrows</h2>
+    <img src="butelka.gif" alt="Epicykle Fouriera rysujące butelkę, obok kwadrat z powiększeniem ×12 końcówki łańcucha strzałek" style="position:absolute;top:185px;left:140px;width:1640px;height:860px">
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" id="s4">
+    <canvas id="c4" width="1920" height="800"></canvas>
+    <div class="controls">
+      <button id="b4">START</button>
+      <span class="big">N = <b id="n4">25</b></span>
+      <input type="range" id="r4" min="1" max="257" value="25">
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" id="s5">
+    <canvas id="c5" width="1920" height="680"></canvas>
+    <div class="controls">
+      <span class="big">t = <b id="t5">0.00</b></span>
+      <input type="range" id="r5" min="0" max="6.2832" step="0.001" value="0">
+    </div>
+    <p class="euler">e<sup><i>iθ</i></sup> = r(cos<i>θ</i> + <i>i</i> sin<i>θ</i>)</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" id="s3">
+    <h2 class="head">JAK TO DZIAŁA <span class="acc">?</span></h2>
+    <div id="formula"></div>
+    <p id="cn" class="frag">c<sub class="y">n</sub><span class="eq">=</span><span class="int"><span class="sym">∫</span><span class="lim"><span>1</span><span>0</span></span></span>e<sup><span class="up">−2π</span>i<span class="y">n</span><span class="p">t</span></sup>&nbsp;f<span class="up">(</span><span class="p">t</span><span class="up">)</span>&thinsp;dt</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" id="s6">
+    <h2 class="head">DFT <span class="acc">vs</span> FFT</h2>
+    <p class="lead6"><b>FFT</b> to zoptymalizowana wersja DFT</p>
+    <div class="pills"><div class="pill dft"><span>DFT</span>O(N²)</div><div class="pill fft"><span>FFT</span>O(N log N)</div></div>
+    <svg id="chart" width="1560" height="620" viewBox="0 0 1560 620" aria-label="Wykres czasu działania DFT i FFT w zależności od liczby punktów M"></svg>
+  </section>
+
+</div>
+
+<script>
+const CONTOURS = {"Contour3":[[-38,524],[-42,521],[-46,518],[-48,515],[-50,510],[-50,506],[-51,501],[-51,497],[-51,492],[-51,487],[-51,483],[-52,478],[-52,473],[-52,469],[-52,464],[-52,459],[-52,454],[-51,450],[-51,445],[-51,441],[-51,436],[-51,431],[-51,426],[-51,421],[-51,417],[-51,412],[-51,407],[-51,402],[-51,398],[-51,393],[-51,388],[-51,383],[-51,379],[-51,374],[-51,369],[-51,364],[-51,360],[-51,355],[-51,350],[-51,345],[-51,340],[-52,336],[-53,332],[-53,327],[-55,323],[-56,319],[-56,314],[-57,310],[-58,305],[-59,301],[-60,296],[-61,292],[-61,287],[-61,283],[-61,278],[-60,274],[-59,269],[-58,265],[-58,260],[-58,255],[-58,250],[-58,246],[-59,241],[-60,237],[-62,233],[-65,229],[-69,226],[-72,223],[-76,220],[-79,218],[-83,215],[-87,213],[-91,211],[-95,209],[-98,206],[-102,204],[-106,202],[-110,199],[-114,197],[-118,195],[-121,192],[-125,189],[-128,185],[-130,181],[-132,177],[-133,173],[-134,169],[-134,164],[-134,159],[-134,154],[-134,150],[-134,145],[-134,140],[-133,136],[-133,131],[-133,126],[-133,122],[-133,117],[-133,112],[-133,107],[-133,103],[-133,98],[-133,93],[-133,88],[-133,83],[-133,79],[-132,74],[-132,70],[-132,65],[-132,60],[-132,55],[-132,51],[-132,46],[-132,41],[-132,36],[-132,32],[-132,27],[-132,22],[-132,17],[-132,13],[-132,8],[-132,3],[-132,-2],[-132,-7],[-132,-11],[-132,-16],[-132,-21],[-132,-26],[-132,-30],[-132,-35],[-132,-40],[-132,-45],[-132,-49],[-132,-54],[-132,-59],[-132,-64],[-132,-68],[-132,-73],[-130,-78],[-130,-82],[-129,-87],[-129,-91],[-129,-96],[-129,-101],[-129,-106],[-129,-110],[-129,-115],[-129,-120],[-129,-125],[-129,-129],[-129,-134],[-129,-139],[-129,-144],[-129,-148],[-129,-153],[-129,-158],[-129,-163],[-129,-167],[-129,-172],[-129,-177],[-129,-182],[-128,-186],[-128,-191],[-128,-196],[-128,-200],[-128,-205],[-128,-210],[-128,-215],[-128,-219],[-128,-224],[-128,-229],[-128,-234],[-128,-238],[-128,-243],[-128,-248],[-128,-253],[-128,-258],[-128,-262],[-128,-267],[-128,-272],[-127,-276],[-127,-281],[-127,-286],[-127,-290],[-127,-295],[-127,-300],[-127,-305],[-127,-309],[-127,-314],[-127,-319],[-127,-324],[-127,-328],[-127,-333],[-127,-338],[-127,-343],[-127,-348],[-127,-352],[-127,-357],[-127,-362],[-127,-367],[-127,-371],[-128,-376],[-129,-380],[-130,-384],[-132,-388],[-133,-393],[-134,-397],[-135,-401],[-136,-406],[-136,-410],[-136,-415],[-136,-420],[-136,-424],[-136,-429],[-135,-433],[-134,-438],[-133,-442],[-132,-446],[-130,-450],[-127,-454],[-124,-456],[-120,-459],[-116,-461],[-112,-462],[-107,-463],[-103,-465],[-99,-466],[-95,-467],[-90,-468],[-86,-469],[-82,-470],[-77,-471],[-73,-472],[-71,-475],[-66,-476],[-62,-476],[-57,-476],[-52,-476],[-47,-476],[-43,-476],[-38,-476],[-33,-476],[-28,-476],[-23,-476],[-19,-476],[-14,-476],[-9,-476],[-4,-476],[0,-476],[5,-476],[10,-476],[15,-476],[19,-476],[24,-476],[29,-476],[34,-476],[38,-476],[43,-476],[48,-476],[53,-476],[58,-476],[62,-476],[67,-476],[71,-475],[74,-472],[78,-471],[82,-470],[86,-469],[91,-468],[95,-467],[100,-466],[104,-465],[108,-463],[112,-462],[117,-461],[120,-458],[124,-456],[128,-453],[130,-450],[133,-446],[133,-441],[134,-437],[135,-433],[136,-428],[136,-424],[136,-419],[136,-414],[136,-409],[135,-405],[135,-400],[134,-396],[133,-392],[132,-388],[130,-383],[129,-379],[127,-375],[127,-371],[127,-366],[127,-361],[127,-356],[127,-352],[127,-347],[127,-342],[127,-337],[127,-333],[127,-328],[127,-323],[127,-318],[127,-313],[127,-309],[127,-304],[127,-299],[127,-294],[127,-290],[127,-285],[127,-280],[127,-275],[128,-271],[128,-266],[128,-262],[128,-257],[128,-252],[128,-247],[128,-243],[128,-238],[128,-233],[128,-228],[128,-223],[128,-219],[128,-214],[128,-209],[128,-204],[128,-200],[128,-195],[128,-190],[128,-185],[129,-181],[129,-176],[129,-172],[129,-167],[129,-162],[129,-157],[129,-153],[129,-148],[129,-143],[129,-138],[129,-133],[129,-129],[129,-124],[129,-119],[129,-114],[129,-110],[129,-105],[129,-100],[129,-95],[129,-91],[129,-86],[130,-82],[131,-77],[132,-73],[132,-68],[132,-63],[132,-58],[132,-53],[132,-49],[132,-44],[132,-39],[132,-34],[132,-30],[132,-25],[132,-20],[132,-15],[132,-11],[132,-6],[132,-1],[132,4],[132,8],[132,13],[132,18],[132,23],[132,28],[132,32],[132,37],[132,42],[132,47],[132,51],[132,56],[132,61],[132,66],[132,70],[132,75],[133,79],[133,84],[133,89],[133,94],[133,98],[133,103],[133,108],[133,113],[133,118],[133,122],[133,127],[133,132],[133,137],[134,141],[134,146],[134,150],[134,155],[134,160],[134,165],[133,169],[132,173],[132,178],[129,182],[127,186],[124,189],[120,192],[117,195],[113,197],[110,200],[106,202],[102,204],[98,207],[94,209],[91,212],[86,213],[83,216],[79,218],[75,221],[72,223],[68,227],[65,230],[62,234],[60,237],[58,242],[58,246],[58,251],[58,256],[58,261],[58,265],[59,270],[60,274],[61,279],[61,283],[61,288],[61,293],[60,297],[59,302],[58,306],[57,310],[56,315],[56,319],[55,324],[53,328],[53,332],[51,337],[51,341],[51,346],[51,351],[51,355],[51,360],[51,365],[51,370],[51,375],[51,379],[51,384],[51,389],[51,394],[51,398],[51,403],[51,408],[51,413],[51,417],[51,422],[51,427],[51,432],[51,436],[51,441],[51,446],[51,451],[52,455],[52,460],[52,465],[52,469],[52,474],[52,479],[51,483],[51,488],[51,493],[51,497],[51,502],[50,507],[50,511],[48,515],[45,519],[41,521],[38,524],[33,524],[28,524],[23,524],[19,524],[14,524],[9,524],[4,524],[0,524],[-5,524],[-10,524],[-15,524],[-19,524],[-24,524],[-29,524],[-34,524]],"Contour2":[[-6,399],[-14,397],[-22,394],[-30,390],[-38,387],[-46,382],[-53,376],[-58,369],[-63,361],[-67,353],[-69,345],[-70,336],[-70,326],[-70,317],[-71,307],[-77,301],[-83,295],[-83,286],[-82,277],[-81,268],[-79,259],[-76,251],[-71,243],[-67,236],[-64,227],[-63,218],[-61,209],[-57,201],[-56,192],[-55,183],[-57,175],[-63,167],[-69,160],[-77,155],[-84,150],[-92,146],[-99,141],[-108,137],[-117,136],[-126,138],[-134,140],[-143,142],[-152,144],[-161,144],[-170,146],[-179,147],[-188,146],[-197,144],[-206,143],[-215,141],[-223,139],[-233,139],[-241,142],[-248,148],[-256,152],[-264,155],[-274,155],[-283,155],[-293,155],[-301,152],[-309,148],[-317,143],[-323,149],[-322,158],[-319,167],[-318,176],[-318,185],[-315,193],[-312,202],[-309,210],[-306,218],[-302,226],[-298,234],[-294,242],[-289,250],[-284,257],[-278,264],[-271,270],[-263,274],[-255,271],[-247,266],[-240,261],[-233,255],[-224,252],[-216,249],[-208,245],[-200,242],[-191,241],[-185,247],[-183,255],[-179,263],[-177,272],[-176,281],[-177,290],[-178,299],[-179,308],[-183,316],[-191,321],[-200,323],[-209,324],[-218,325],[-226,328],[-235,329],[-245,329],[-254,329],[-264,329],[-274,329],[-282,327],[-290,323],[-298,318],[-305,313],[-312,306],[-318,299],[-324,292],[-329,285],[-335,278],[-342,271],[-349,264],[-356,258],[-362,251],[-367,244],[-372,236],[-377,229],[-382,221],[-387,214],[-392,206],[-397,199],[-402,191],[-405,183],[-410,175],[-413,167],[-417,159],[-421,152],[-425,143],[-429,135],[-431,127],[-433,118],[-436,110],[-436,100],[-432,92],[-425,86],[-418,80],[-411,75],[-403,71],[-395,66],[-387,62],[-380,57],[-372,53],[-365,48],[-357,43],[-349,39],[-341,35],[-334,31],[-326,27],[-317,23],[-309,20],[-300,19],[-292,16],[-283,15],[-274,13],[-265,12],[-256,13],[-247,14],[-238,15],[-229,16],[-220,16],[-213,12],[-210,3],[-207,-5],[-203,-13],[-200,-21],[-197,-29],[-193,-37],[-189,-45],[-185,-53],[-181,-61],[-176,-68],[-171,-76],[-167,-84],[-164,-92],[-162,-101],[-159,-109],[-156,-117],[-153,-126],[-149,-134],[-145,-142],[-141,-150],[-138,-158],[-135,-166],[-132,-175],[-130,-183],[-130,-193],[-130,-202],[-130,-212],[-132,-220],[-132,-230],[-131,-239],[-128,-247],[-125,-255],[-124,-265],[-125,-274],[-128,-282],[-130,-291],[-132,-300],[-134,-308],[-136,-317],[-138,-326],[-143,-333],[-146,-342],[-149,-350],[-151,-359],[-154,-367],[-157,-375],[-161,-383],[-163,-392],[-165,-400],[-168,-409],[-170,-418],[-171,-427],[-172,-436],[-174,-445],[-177,-453],[-182,-460],[-189,-467],[-196,-474],[-194,-480],[-185,-478],[-179,-485],[-179,-493],[-181,-502],[-182,-511],[-183,-520],[-184,-530],[-184,-539],[-184,-549],[-184,-558],[-184,-568],[-184,-577],[-185,-586],[-184,-595],[-175,-598],[-166,-598],[-156,-598],[-147,-598],[-137,-598],[-128,-598],[-119,-601],[-109,-601],[-100,-601],[-90,-601],[-81,-601],[-71,-601],[-62,-601],[-52,-601],[-43,-601],[-33,-601],[-24,-601],[-14,-601],[-4,-601],[5,-601],[14,-599],[23,-598],[33,-598],[42,-598],[51,-599],[60,-600],[69,-599],[79,-598],[87,-601],[97,-601],[106,-601],[116,-601],[125,-601],[135,-601],[144,-599],[153,-598],[162,-597],[170,-594],[172,-585],[171,-576],[170,-567],[168,-558],[167,-549],[166,-540],[164,-531],[163,-522],[161,-513],[161,-503],[161,-494],[159,-485],[159,-476],[158,-467],[157,-458],[155,-449],[154,-440],[153,-430],[152,-421],[151,-412],[148,-404],[147,-395],[145,-386],[143,-378],[140,-369],[139,-360],[137,-351],[134,-343],[131,-334],[128,-326],[127,-317],[126,-308],[125,-299],[123,-290],[120,-282],[118,-273],[117,-264],[120,-256],[121,-247],[121,-237],[121,-228],[121,-218],[119,-210],[118,-201],[117,-192],[118,-182],[120,-174],[124,-166],[127,-158],[131,-150],[136,-142],[139,-134],[143,-126],[147,-118],[150,-110],[153,-102],[157,-94],[160,-85],[164,-77],[168,-70],[172,-62],[178,-55],[183,-47],[188,-40],[193,-32],[197,-24],[201,-17],[205,-8],[210,-1],[216,6],[224,6],[233,3],[242,1],[250,-2],[259,-4],[268,-5],[277,-5],[287,-5],[296,-4],[305,-2],[314,-1],[322,2],[331,5],[339,7],[348,9],[356,12],[365,15],[374,16],[382,19],[391,20],[400,22],[408,25],[417,28],[425,32],[432,36],[438,43],[441,51],[440,61],[440,70],[439,79],[438,88],[436,97],[435,106],[433,115],[430,123],[427,132],[423,140],[420,148],[417,156],[413,164],[409,172],[405,180],[400,187],[395,195],[391,203],[387,210],[381,218],[376,225],[371,232],[366,240],[361,247],[356,255],[352,263],[348,271],[342,278],[336,285],[330,291],[322,296],[314,300],[305,301],[295,301],[286,302],[277,303],[268,303],[258,303],[249,303],[239,303],[230,302],[221,300],[215,293],[212,285],[210,276],[207,267],[206,258],[206,249],[210,241],[214,233],[218,225],[227,223],[235,226],[244,228],[253,229],[262,228],[271,229],[279,233],[286,240],[294,242],[302,237],[309,231],[314,223],[318,215],[322,207],[325,199],[327,190],[329,182],[332,173],[333,164],[333,155],[332,146],[331,137],[329,128],[326,120],[318,120],[311,126],[304,132],[296,136],[287,137],[278,139],[268,139],[259,137],[251,134],[243,131],[235,132],[226,135],[218,139],[210,142],[202,146],[194,149],[185,150],[175,150],[166,150],[156,150],[146,150],[137,149],[129,147],[120,144],[111,143],[103,146],[95,150],[87,154],[79,158],[71,162],[64,167],[59,174],[57,183],[58,192],[61,200],[64,209],[65,218],[67,227],[70,235],[73,243],[77,251],[79,260],[81,269],[83,278],[84,287],[83,296],[78,303],[74,311],[73,320],[73,330],[73,339],[72,349],[70,357],[65,365],[60,372],[53,379],[45,384],[38,389],[30,392],[22,396],[13,398],[4,399]]};
+const TAU = Math.PI*2;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = {bg:css('--bg'),ink:css('--ink'),soft:css('--soft'),cyan:css('--cyan'),gold:css('--gold'),green:css('--green'),pink:css('--pink'),line:css('--line')};
+
+/* ---------- skalowanie i nawigacja ---------- */
+const stage = document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);
+  stage.style.transform=`scale(${s}) translate(-50%,-50%)`;}
+addEventListener('resize',fit); fit();
+
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  document.dispatchEvent(new CustomEvent('slide',{detail:cur}));}
+const frags=i=>[...slides[i].querySelectorAll('.frag')];
+function next(){const f=frags(cur).find(x=>!x.classList.contains('shown'));
+  if(f){f.classList.add('shown');return;}
+  if(cur<slides.length-1){frags(cur+1).forEach(x=>x.classList.remove('shown'));go(cur+1);}}
+function prev(){const f=frags(cur).filter(x=>x.classList.contains('shown')).pop();
+  if(f){f.classList.remove('shown');return;}
+  if(cur>0){frags(cur-1).forEach(x=>x.classList.add('shown'));go(cur-1);}}
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT' && (e.key==='ArrowLeft'||e.key==='ArrowRight')) return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  if(e.key==='f'){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); p&&p.catch(()=>{});}catch(_){}}
+});
+go((parseInt(location.hash.slice(1))||1)-1);
+
+/* ---------- Fourier ---------- */
+function dft(pts){ // c_n dla n = -M/2 .. M/2-1
+  const M=pts.length, out=[];
+  for(let n=-M/2;n<M/2;n++){let re=0,im=0;
+    for(let k=0;k<M;k++){const a=-TAU*n*k/M, x=pts[k][0], y=pts[k][1];
+      re+=x*Math.cos(a)-y*Math.sin(a); im+=x*Math.sin(a)+y*Math.cos(a);}
+    out.push({n,re:re/M,im:im/M,r:Math.hypot(re,im)/M});}
+  return out;
+}
+function pick(coefs,K){ // K strzałek: n = 0, 1, -1, 2, -2, ...
+  const by=new Map(coefs.map(c=>[c.n,c])), sel=[];
+  for(let j=0;sel.length<K;j++){const n=j===0?0:(j%2?(j+1)/2:-j/2); if(by.has(n)) sel.push(by.get(n));}
+  return sel.sort((a,b)=>b.r-a.r);
+}
+function chain(sel,t){ let x=0,y=0; const p=[[0,0]];
+  for(const c of sel){const a=TAU*c.n*t, ca=Math.cos(a), sa=Math.sin(a);
+    x+=c.re*ca-c.im*sa; y+=c.re*sa+c.im*ca; p.push([x,y]);} return p; }
+
+function drawEpi(ctx,sel,t,trail,map){
+  const p=chain(sel,t);
+  // okręgi
+  ctx.lineWidth=1.5; ctx.strokeStyle='rgba(120,160,255,.35)'; ctx.beginPath();
+  for(let i=0;i<sel.length;i++){const r=sel[i].r*map.s; if(r<1.2) continue;
+    const [cx,cy]=map.f(p[i]); ctx.moveTo(cx+r,cy); ctx.arc(cx,cy,r,0,TAU);} ctx.stroke();
+  // strzałki
+  ctx.lineWidth=2.5; ctx.strokeStyle='rgba(238,243,255,.9)'; ctx.beginPath();
+  p.forEach((q,i)=>{const [x,y]=map.f(q); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.stroke();
+  // ślad
+  ctx.lineWidth=6; ctx.strokeStyle=C.gold; ctx.shadowColor=C.gold; ctx.shadowBlur=14; ctx.lineJoin='round';
+  ctx.beginPath(); trail.forEach((q,i)=>{const [x,y]=map.f(q); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.stroke();
+  ctx.shadowBlur=0;
+  const [ex,ey]=map.f(p[p.length-1]); ctx.fillStyle='#FF7A3D'; ctx.beginPath(); ctx.arc(ex,ey,10,0,TAU); ctx.fill();
+  return p[p.length-1];
+}
+const mapFor=(cx,cy,s)=>({s,f:q=>[cx+q[0]*s,cy-q[1]*s]});
+
+/* ---------- slajd 3: wzór + kręcące się strzałki ---------- */
+(()=>{
+  const F=document.getElementById('formula');
+  const terms=[-2,-1,0,1,2], radius={'-2':62,'-1':40,'0':100,'1':58,'2':72}, phase={'-2':1.3,'-1':2.2,'0':0.5,'1':-1.2,'2':1.6};
+  let h='<div class="f-lead">f(t) = ⋯ + </div>';
+  terms.forEach((n,i)=>{ const ns=n<0?'−'+(-n):''+n;
+    h+=`<div class="term"><span class="c">c<sub>${ns}</sub></span>e<sup><span class="n">${ns}</span>·2π<i>i</i><span class="t">t</span></sup></div><div class="pl">+</div>`;});
+  h+='<div class="f-tail">⋯</div><div class="dots">⋯</div>';
+  terms.forEach(n=>h+=`<div class="wheel"><svg width="240" height="240" viewBox="-120 -120 240 240">
+    <circle r="${radius[n]}" fill="none" stroke="${n===2?C.soft:C.cyan}" stroke-width="4" opacity=".8"/>
+    <g id="arm${n}"><line x1="0" y1="0" x2="${radius[n]-14}" y2="0" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>
+    <polygon points="${radius[n]},0 ${radius[n]-22},-12 ${radius[n]-22},12" fill="${C.ink}"/></g>
+    <circle r="7" fill="${C.ink}"/></svg></div><div></div>`);
+  h+='<div class="dots">⋯</div>';
+  F.innerHTML=h;
+  const arms=terms.map(n=>document.getElementById('arm'+n)); const PERIOD=6000;
+  function frame(ts){ requestAnimationFrame(frame); if(slides[cur].id!=='s3') return;
+    terms.forEach((n,i)=>{const a=-(phase[n]+TAU*n*ts/PERIOD)*180/Math.PI; arms[i].setAttribute('transform',`rotate(${a})`);});
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- slajd 4: człowiek, START + N ---------- */
+(()=>{
+  const cv=document.getElementById('c4'), ctx=cv.getContext('2d');
+  const coefs=dft(CONTOURS.Contour2), pts=CONTOURS.Contour2, map=mapFor(960,400,0.74);
+  const r=document.getElementById('r4'), nOut=document.getElementById('n4'), b=document.getElementById('b4');
+  let sel=pick(coefs,+r.value), running=false, t=0, last=null, trail=[]; const DUR=10000;
+  function outline(){ctx.lineWidth=3; ctx.strokeStyle='rgba(169,188,230,.22)'; ctx.beginPath();
+    pts.forEach((q,i)=>{const [x,y]=map.f(q); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.closePath(); ctx.stroke();}
+  function draw(){ctx.clearRect(0,0,1920,800); outline(); drawEpi(ctx,sel,t,trail,map);}
+  function reset(){t=0;trail=[chain(sel,0).at(-1)];draw();}
+  r.addEventListener('input',()=>{nOut.textContent=r.value; sel=pick(coefs,+r.value); reset();});
+  b.addEventListener('click',()=>{running=!running; b.textContent=running?'STOP':'START'; if(running&&t>=1) reset(); last=null;});
+  function frame(ts){ requestAnimationFrame(frame); if(slides[cur].id!=='s4'||!running){last=null;return;}
+    if(last!==null){ t+= (ts-last)/DUR; }
+    last=ts;
+    if(t>=1){t=1; trail.push(chain(sel,1).at(-1)); draw(); running=false; b.textContent='START'; return;}
+    trail.push(chain(sel,t).at(-1)); draw();
+  }
+  reset(); requestAnimationFrame(frame);
+})();
+
+/* ---------- slajd 5: e^{iθ}, θ = π/4 + t ---------- */
+(()=>{
+  const cv=document.getElementById('c5'), ctx=cv.getContext('2d');
+  const r=document.getElementById('r5'), tOut=document.getElementById('t5');
+  const cx=960, cy=340, R=250, TH0=Math.PI/4;
+  const P=a=>[cx+R*Math.cos(a), cy-R*Math.sin(a)];
+  function arrow(a,col,w,alpha){const [x,y]=P(a); ctx.globalAlpha=alpha; ctx.strokeStyle=ctx.fillStyle=col; ctx.lineWidth=w;
+    const hx=x-24*Math.cos(a), hy=y+24*Math.sin(a);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(hx,hy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x,y);
+    ctx.lineTo(hx+12*Math.sin(a)*1.2, hy+12*Math.cos(a)*1.2); ctx.lineTo(hx-12*Math.sin(a)*1.2, hy-12*Math.cos(a)*1.2); ctx.fill();
+    ctx.globalAlpha=1;}
+  function draw(){
+    const t=+r.value, th=TH0+t; tOut.textContent=t.toFixed(2);
+    ctx.clearRect(0,0,1920,680);
+    // siatka
+    ctx.strokeStyle='rgba(42,74,138,.55)'; ctx.lineWidth=2; ctx.beginPath();
+    for(let k=-3;k<=3;k++){ctx.moveTo(cx+k*R/2,cy-1.2*R); ctx.lineTo(cx+k*R/2,cy+1.2*R);}
+    for(let k=-2;k<=2;k++){ctx.moveTo(cx-1.6*R,cy+k*R/2); ctx.lineTo(cx+1.6*R,cy+k*R/2);} ctx.stroke();
+    // osie
+    ctx.strokeStyle=C.cyan; ctx.lineWidth=3; ctx.beginPath();
+    ctx.moveTo(cx-1.7*R,cy); ctx.lineTo(cx+1.7*R,cy); ctx.moveTo(cx,cy-1.22*R); ctx.lineTo(cx,cy+1.22*R); ctx.stroke();
+    ctx.fillStyle=C.soft; ctx.font='italic 600 40px Inter, Arial'; ctx.textAlign='center';
+    ctx.fillText('Re',cx+1.7*R+50,cy+14); ctx.fillText('Im',cx+50,cy-1.22*R+36);
+    ctx.font='600 36px Inter, Arial'; ctx.fillText('1',cx+R+22,cy+44); ctx.fillText('−1',cx-R-26,cy+44);
+    // okrąg
+    ctx.strokeStyle='rgba(238,243,255,.45)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.stroke();
+    // łuk przebyty od θ0 (żółty)
+    ctx.strokeStyle=C.gold; ctx.lineWidth=14; ctx.lineCap='round'; ctx.shadowColor=C.gold; ctx.shadowBlur=18;
+    ctx.beginPath(); ctx.arc(cx,cy,R,-TH0,-th,true); ctx.stroke(); ctx.shadowBlur=0; ctx.lineCap='butt';
+    // ślady strzałek
+    for(let k=1;k<=6;k++){const a=th-k*0.22; if(a<TH0-1e-9) break; arrow(a,C.soft,5,0.45-k*0.06);}
+    // kąt θ
+    ctx.strokeStyle=C.ink; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx,cy,60,0,-th,true); ctx.stroke();
+    ctx.fillStyle=C.ink; ctx.font='italic 48px "Times New Roman", Georgia, serif';
+    const am=th/2; ctx.fillText('θ',cx+100*Math.cos(am),cy-100*Math.sin(am)+16);
+    // rzuty cos / sin
+    const [px,py]=P(th);
+    ctx.setLineDash([10,10]); ctx.lineWidth=3;
+    ctx.strokeStyle=C.green; ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,cy); ctx.stroke();
+    ctx.strokeStyle=C.pink;  ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(cx,py); ctx.stroke(); ctx.setLineDash([]);
+    arrow(th,C.ink,8,1);
+    ctx.fillStyle='#FF7A3D'; ctx.beginPath(); ctx.arc(px,py,12,0,TAU); ctx.fill();
+    // wartości liczbowe — duże, po bokach symetrycznie
+    const re=Math.cos(th), im=Math.sin(th), f=v=>(v<0?'−':'')+Math.abs(v).toFixed(2);
+    ctx.font='700 52px "Space Grotesk", Arial'; ctx.textAlign='center';
+    ctx.fillStyle=C.gold;  ctx.fillText('θ = π/4 + t',cx-680,cy-40);
+    ctx.fillStyle=C.ink;   ctx.fillText('= '+f(th)+' rad',cx-680,cy+40);
+    ctx.fillStyle=C.green; ctx.fillText('cos θ = '+f(re),cx+680,cy-40);
+    ctx.fillStyle=C.pink;  ctx.fillText('sin θ = '+f(im),cx+680,cy+40);
+  }
+  r.addEventListener('input',draw); draw();
+})();
+/* ---------- slajd 6: wykres czasu (dane: output_data/tables/time_dft_fft_dual_arrows.xlsx) ---------- */
+(()=>{
+  const M=[16,32,64,128,256,512,1024,2048,4096];
+  const S=[
+    {name:'DFT — pętle',   col:C.pink,  y:[4.63e-5,9.12e-5,3.51e-4,1.356e-3,5.432e-3,2.5631e-2,1.01622e-1]},
+    {name:'DFT — macierz', col:C.gold,  y:[1.39e-5,4.62e-5,4.76e-5,2.861e-4,1.1049e-3,3.3358e-3,9.217e-3,2.8457e-2,1.09518e-1]},
+    {name:'Własne FFT',    col:C.cyan,  y:[5.42e-5,8.84e-5,1.737e-4,3.578e-4,8.744e-4,1.9985e-3,2.9664e-3,5.9447e-3,1.26881e-2]},
+    {name:'fft MATLAB-a',  col:C.green, y:[2.7e-6,2.6e-6,2.7e-6,3.0e-6,3.0e-6,5.0e-6,4.9e-6,7.2e-6,1.64e-5]},
+  ];
+  const svg=document.getElementById('chart'), W=1560, H=620, L=170, Rr=40, T=20, B=110;
+  const X=m=>L+m/4500*(W-L-Rr), Y=v=>T+(1-v/0.12)*(H-T-B);
+  let h='';
+  for(let v=0;v<=0.1201;v+=0.02){const y=Y(v); h+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="${C.line}" stroke-width="2"/>`+
+    `<text x="${L-18}" y="${y+12}" font-size="34" text-anchor="end">${v.toFixed(2)}</text>`;}
+  for(let m=0;m<=4500;m+=500){const x=X(m); h+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="${C.line}" stroke-width="2" opacity=".6"/>`+
+    `<text x="${x}" y="${H-B+48}" font-size="34" text-anchor="middle">${m}</text>`;}
+  h+=`<text x="${(L+W-Rr)/2}" y="${H-8}" font-size="38" font-weight="600" text-anchor="middle" style="fill:${C.ink}">Liczba punktów M</text>`;
+  h+=`<text transform="translate(44 ${(T+H-B)/2}) rotate(-90)" font-size="38" font-weight="600" text-anchor="middle" style="fill:${C.ink}">Czas [s]</text>`;
+  S.forEach(s=>{const d=s.y.map((v,i)=>(i?'L':'M')+X(M[i])+' '+Y(v)).join('');
+    h+=`<path class="ser" pathLength="1" d="${d}" stroke="${s.col}"/>`;
+    s.y.forEach((v,i)=>h+=`<circle class="pt" cx="${X(M[i])}" cy="${Y(v)}" r="9" fill="${C.bg||'#081333'}" stroke="${s.col}" stroke-width="4" style="animation-delay:${0.2*i}s"/>`);});
+  S.forEach((s,i)=>{const y=T+50+i*58;
+    h+=`<line x1="${L+420}" x2="${L+490}" y1="${y-12}" y2="${y-12}" stroke="${s.col}" stroke-width="6"/>`+
+       `<text x="${L+510}" y="${y}" font-size="36" font-weight="600" style="fill:${s.col}">${s.name}</text>`;});
+  svg.innerHTML=h;
+  document.addEventListener('slide',e=>{svg.classList.remove('go'); if(slides[e.detail].id==='s6'){void svg.getBoundingClientRect(); svg.classList.add('go');}});
+})();
+</script>
+</body>
+</html>
